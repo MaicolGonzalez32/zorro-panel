@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zorro · Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{margin:0;background:#070b14;font-family:'Segoe UI',system-ui,sans-serif;color:#e8f0ff}
+.fox{background:linear-gradient(150deg,#ff9a3c,#e2560f);display:grid;place-items:center}
+.gate{position:fixed;inset:0;background:radial-gradient(700px 400px at 50% -10%,#2a1606,transparent),#070b14;display:flex;align-items:center;justify-content:center;z-index:100}
+.box{width:360px;background:#0c1322;border:1px solid #1b2740;border-radius:20px;padding:34px;text-align:center}
+.box .lg{width:64px;height:64px;border-radius:17px;margin:0 auto 16px;padding:10px}
+.box h2{font-size:22px}.box .by{font-size:11px;color:#9a8366;font-weight:700;letter-spacing:1.5px;margin-top:2px}
+.box p{color:#8595b5;font-size:13px;margin:6px 0 22px}
+.box input{width:100%;background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:13px 14px;color:#fff;font-size:15px;margin-bottom:12px}
+.box input:focus{outline:none;border-color:#ff9a3c}
+.box .btn{width:100%;margin-top:6px}
+.box .err{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
+.btn{background:linear-gradient(90deg,#ff9a3c,#e2560f);color:#2a1000;border:none;font-weight:800;padding:12px 18px;border-radius:11px;cursor:pointer;font-size:14px}
+.app{display:flex;min-height:100vh}
+.side{width:234px;background:#0b1120;border-right:1px solid #1b2740;padding:22px 14px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;padding:0 6px}
+.logo .f{width:38px;height:38px;border-radius:11px;padding:6px}
+.logo .by{font-size:9px;color:#9a8366;font-weight:700;letter-spacing:1px;display:block}
+.nav{margin-top:22px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;color:#9fb0cc;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:3px;position:relative}
+.nav a.on{background:#2a1606;color:#ff9a3c}
+.nav a .dot{position:absolute;right:12px;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.badge{margin-top:18px;border-radius:12px;padding:12px;font-size:12px}
+.badge.owner{background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.35);color:#f5c542}
+.badge.rs{background:rgba(34,227,198,.1);border:1px solid rgba(34,227,198,.35);color:#22e3c6}
+.logout{margin-top:10px;width:100%;background:#0e1726;border:1px solid #2a3a55;color:#9fb0cc;padding:9px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600}
+.conn{margin-top:8px;font-size:10px;text-align:center;color:#4ade80}
+.conn.off{color:#f87171}
+.main{flex:1;padding:24px 28px}
+.top{display:flex;align-items:center;margin-bottom:20px}
+.top h1{font-size:23px;font-weight:800}.top .sub{color:#8595b5;font-size:13px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:linear-gradient(160deg,#0e1726,#0b1220);border:1px solid #1d2d45;border-radius:15px;padding:16px}
+.kpi .n{font-size:28px;font-weight:800}.kpi .l{color:#8595b5;font-size:12px;margin-top:3px}
+.sec{font-size:15px;font-weight:700;margin:4px 0 12px}
+.btn.g{background:linear-gradient(90deg,#22c55e,#16a34a);color:#04120a}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn.ghost{background:#0e1726;border:1px solid #2a3a55;color:#cbd5e1}
+.btn.red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+table{width:100%;border-collapse:collapse;background:#0b1220;border:1px solid #1d2d45;border-radius:14px;overflow:hidden;margin-bottom:22px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#7f93b3;padding:12px 15px;border-bottom:1px solid #1d2d45}
+td{padding:11px 15px;border-bottom:1px solid #141f30;font-size:13px}
+tr:last-child td{border-bottom:none}
+.mac{font-family:monospace;color:#9fe6ff}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.chip.a{background:rgba(34,197,94,.15);color:#4ade80}.chip.p{background:rgba(245,158,11,.15);color:#f59e0b}
+.chip.r{background:rgba(239,68,68,.15);color:#f87171}.chip.b{background:rgba(148,163,184,.15);color:#94a3b8}
+.chip.gold{background:rgba(245,197,66,.15);color:#f5c542}.chip.slv{background:rgba(203,213,225,.15);color:#cbd5e1}.chip.brz{background:rgba(205,127,50,.18);color:#e8a05a}
+.chip.inf{background:rgba(139,92,246,.18);color:#c4b5fd}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.empty{color:#8595b5;padding:20px;text-align:center;font-size:13px}
+.cred{font-weight:800;color:#f5c542}
+.hide{display:none}
+.mono{font-family:monospace;color:#c4b5fd}
+</style></head>
+<body>
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="fox lg"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div>
+    <h2>Zorro</h2><div class="by">PANEL · by MaicolG</div>
+    <p id="gsub">Conectando…</p>
+    <input id="gu" placeholder="Usuario" autocomplete="off">
+    <input id="gp" type="password" placeholder="Contraseña">
+    <button class="btn" id="gbtn" onclick="gateSubmit()">Entrar</button>
+    <div class="err" id="gerr"></div>
+  </div>
+</div>
+<div class="app hide" id="app">
+  <div class="side">
+    <div class="logo"><div class="fox f"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div>
+      <div>Zorro<span class="by">PANEL · by MaicolG</span></div></div>
+    <div class="nav" id="nav"></div>
+    <div id="rolebadge"></div>
+    <button class="logout" onclick="logout()">Cerrar sesión</button>
+    <div class="conn" id="conn"></div>
+  </div>
+  <div class="main">
+    <div class="top"><div><h1 id="ttl">Dashboard</h1><div class="sub" id="tsub"></div></div></div>
+    <div id="content"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://xednowvuyugnjzgbdnog.supabase.co';
+const SB_KEY='sb_publishable_IRHVhCrX3rMcInKQUs3JaA__bbacfZS';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=ts=>{if(!ts)return '—';const d=new Date(ts);return d.toLocaleDateString('es-CL')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});};
+const ERR={LOGIN:'Usuario o contraseña incorrectos',SUSPENDIDO:'Cuenta suspendida',AUTH:'Sesión expirada, vuelve a entrar',SIN_CREDITOS:'Sin créditos suficientes. Recarga primero.',USUARIO_EXISTE:'Ese usuario ya existe',VOUCHER_INVALIDO:'Voucher inválido o ya usado',FORBIDDEN:'No tienes permiso',YA_EXISTE:'Ya existe un administrador'};
+const emsg=e=>{const m=(e&&e.message)||'';for(const k in ERR)if(m.includes(k))return ERR[k];return m||'Error';};
+const S={token:null,setup:false,role:null,name:null,me:null,resellers:[],decos:[],recargas:[],vouchers:[],accesos:[],view:'dashboard'};
+let timer=null;
+
+async function rpc(fn,args){return await sb.rpc(fn,args||{});}
+function setConn(ok,msg){const c=document.getElementById('conn');if(!c)return;c.className='conn'+(ok?'':' off');c.textContent=ok?'● conectado · seguro':'● sin conexión'+(msg?' — '+msg.slice(0,30):'');}
+
+async function loadState(){
+  const {data,error}=await rpc('zorro_state',{p_token:S.token});
+  if(error){ setConn(false,error.message); if((error.message||'').includes('AUTH')){logout();} return false; }
+  S.role=data.role;S.name=data.name;S.me=data.me||null;
+  S.resellers=data.resellers||[];S.decos=data.decos||[];S.recargas=data.recargas||[];S.vouchers=data.vouchers||[];S.accesos=data.accesos||[];
+  setConn(true);return true;
+}
+
+(async function(){
+  try{
+    const {data,error}=await rpc('zorro_needs_setup');
+    if(error) throw error;
+    S.setup=(data===true);
+  }catch(e){document.getElementById('gsub').textContent='No se pudo conectar al servidor. Revisa tu internet y recarga.';setConn(false);return;}
+  const tok=sessionStorage.getItem('zorro_token');
+  if(tok){S.token=tok;if(await loadState()){enterApp();return;}}
+  showGate();
+})();
+
+function showGate(){document.getElementById('gsub').textContent=S.setup?'Crea tu cuenta Super Admin':'Ingresa a tu cuenta';document.getElementById('gbtn').textContent=S.setup?'Crear cuenta':'Entrar';document.getElementById('gate').classList.remove('hide');document.getElementById('app').classList.add('hide');}
+async function gateSubmit(){
+  const u=document.getElementById('gu').value.trim(),p=document.getElementById('gp').value,err=document.getElementById('gerr');err.textContent='';
+  if(!u||!p){err.textContent='Completa usuario y contraseña';return;}
+  document.getElementById('gbtn').textContent='…';
+  const {data,error}=await rpc(S.setup?'zorro_bootstrap_admin':'zorro_login',{p_usuario:u,p_password:p});
+  document.getElementById('gbtn').textContent=S.setup?'Crear cuenta':'Entrar';
+  if(error){err.textContent=emsg(error);return;}
+  S.token=data.token;sessionStorage.setItem('zorro_token',S.token);
+  await loadState();enterApp();
+}
+function enterApp(){document.getElementById('gate').classList.add('hide');document.getElementById('app').classList.remove('hide');S.view='dashboard';render();if(timer)clearInterval(timer);timer=setInterval(async()=>{if(S.token){await loadState();render();}},8000);}
+async function logout(){if(S.token){try{await rpc('zorro_logout',{p_token:S.token});}catch(e){}}sessionStorage.removeItem('zorro_token');S.token=null;if(timer)clearInterval(timer);document.getElementById('gp').value='';S.setup=false;showGate();}
+async function refresh(){await loadState();render();}
+async function act(fn,args,okMsg){const{data,error}=await rpc(fn,args);if(error){alert('⚠️ '+emsg(error));return false;}if(okMsg)alert(okMsg);await refresh();return data||true;}
+
+// ---- acciones admin ----
+async function addReseller(){
+  const nombre=prompt('Nombre del revendedor:');if(!nombre)return;
+  const usuario=prompt('Usuario (login):');if(!usuario)return;
+  const p=prompt('Contraseña:');if(!p)return;
+  const ilim=confirm('¿Créditos ILIMITADOS?\n\nAceptar = ilimitados\nCancelar = cantidad fija');
+  let creditos=0;if(!ilim)creditos=parseInt(prompt('Créditos iniciales:','0'))||0;
+  const nivel=(prompt('Nivel (bronce/plata/oro):','bronce')||'bronce').toLowerCase();
+  await act('zorro_add_reseller',{p_token:S.token,p_nombre:nombre,p_usuario:usuario,p_password:p,p_ilimitado:ilim,p_creditos:creditos,p_nivel:nivel},'Revendedor creado ✓\nUsuario: '+usuario+'\nCréditos: '+(ilim?'ilimitados':creditos));
+}
+async function addCredits(r){const v=prompt('Sumar créditos a '+r.nombre+' (actual '+(r.ilimitado?'∞':(r.creditos||0))+'):','10');if(v==null)return;const n=parseInt(v);if(isNaN(n))return;act('zorro_add_credits',{p_token:S.token,p_id:r.id,p_delta:n});}
+async function setCreditMode(r){const ilim=confirm('Créditos de '+r.nombre+':\n\nAceptar = ILIMITADOS\nCancelar = cantidad fija');let cred=0;if(!ilim){const v=prompt('Cantidad de créditos:',r.creditos||0);if(v==null)return;cred=parseInt(v);if(isNaN(cred))return;}act('zorro_set_credit_mode',{p_token:S.token,p_id:r.id,p_ilimitado:ilim,p_creditos:cred});}
+async function toggleReseller(r){act('zorro_toggle_reseller',{p_token:S.token,p_id:r.id});}
+async function resetPass(r){const p=prompt('Nueva contraseña para '+r.nombre+':');if(!p)return;act('zorro_reset_pass',{p_token:S.token,p_id:r.id,p_password:p},'Contraseña actualizada ✓');}
+async function genVoucher(){const c=parseInt(prompt('¿Cuántos créditos tendrá el voucher?','10'));if(!c)return;const d=await act('zorro_gen_voucher',{p_token:S.token,p_creditos:c});if(d&&d.codigo)alert('Voucher creado ✓\nCódigo: '+d.codigo+'\nCréditos: '+c);}
+async function approveRecharge(rc){const r=S.resellers.find(x=>x.id===rc.reseller_id);const v=prompt('Créditos a acreditar a '+(r?r.nombre:'revendedor')+':',rc.monto||10);if(v==null)return;const n=parseInt(v);if(isNaN(n))return;act('zorro_approve_recharge',{p_token:S.token,p_id:rc.id,p_creditos:n},'✓ Créditos acreditados');}
+async function rejectRecharge(rc){act('zorro_reject_recharge',{p_token:S.token,p_id:rc.id});}
+
+// ---- decos ----
+async function decoAuthorize(id){act('zorro_deco_authorize',{p_token:S.token,p_deco_id:id});}
+async function decoSet(id,estado){act('zorro_deco_set',{p_token:S.token,p_deco_id:id,p_estado:estado});}
+async function decoRepair(id){const d=S.decos.find(x=>x.id===id);act('zorro_deco_repair',{p_token:S.token,p_deco_id:id},'Orden "reparar" enviada a '+(d?d.mac:'')+'. Se ejecuta cuando el deco esté en línea. No cobra crédito.');}
+async function delDeco(id){const d=S.decos.find(x=>x.id===id);if(confirm('¿Eliminar '+(d?d.mac:'')+'?'))act('zorro_del_deco',{p_token:S.token,p_deco_id:id});}
+async function addDeco(){const mac=prompt('MAC / ID del deco:');if(!mac)return;const operador=prompt('Operador (Entel/Mundo/Fuse/Orión/WOM/DirecTV):','Entel')||'—';let reseller_id=null;if(S.role==='admin'){const rn=prompt('Revendedor (nombre, vacío=sin asignar):','');const r=S.resellers.find(x=>(x.nombre||'').toLowerCase()===(rn||'').toLowerCase());reseller_id=r?r.id:null;}act('zorro_add_deco',{p_token:S.token,p_mac:mac,p_operador:operador,p_reseller_id:reseller_id});}
+
+// ---- revendedor ----
+async function pedirRecarga(){const monto=parseInt(prompt('¿Cuántos créditos pides?','20'))||0;const ref=prompt('Referencia de pago / comprobante (opcional, ej. N° transferencia):','')||'';act('zorro_pedir_recarga',{p_token:S.token,p_monto:monto,p_referencia:ref},'✓ Solicitud enviada al admin.');}
+async function canjearVoucher(){const codigo=(prompt('Código del voucher (ZV-...):')||'').trim();if(!codigo)return;const d=await act('zorro_canjear_voucher',{p_token:S.token,p_codigo:codigo});if(d&&d.creditos)alert('✓ +'+d.creditos+' créditos canjeados.');}
+
+// ---- render ----
+const admin=()=>S.role==='admin';
+function rName(id){const r=S.resellers.find(x=>x.id===id);return r?r.nombre:'—';}
+function credTxt(r){return r&&r.ilimitado?'∞':(r?r.creditos||0:0);}
+function lvlChip(l){const m={oro:'gold',plata:'slv',bronce:'brz'};return '<span class="chip '+(m[l]||'brz')+'">'+esc(l||'bronce')+'</span>';}
+function stChip(s){const m={autorizado:['a','Autorizado'],pendiente:['p','Pendiente'],rechazado:['r','Rechazado'],bloqueado:['b','Bloqueado']};const x=m[s]||['b',s];return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}
+function liveChip(l){const m={ok:['a','🟢 OK'],reblock:['r','⚠ Re-bloqueado'],offline:['b','⚫ Offline']};const x=m[l]||['b','—'];return '<span class="chip '+x[0]+'">'+x[1]+'</span>';}
+
+function render(){
+  if(!S.token)return;const A=admin(),m=S.me;
+  const pendRc=S.recargas.filter(r=>r.estado==='pendiente').length;
+  let items=A?[['dashboard','▦ Dashboard'],['decos','📺 Decos'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['access','🕑 Accesos']]
+             :[['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['wallet','💳 Mis créditos']];
+  document.getElementById('nav').innerHTML=items.map(([k,l])=>{const badge=l.includes('@')?'<span class="dot">'+l.split('@')[1]+'</span>':'';return '<a class="'+(S.view===k?'on':'')+'" onclick="go(\''+k+'\')">'+l.split('@')[0]+badge+'</a>';}).join('');
+  document.getElementById('rolebadge').innerHTML=A?'<div class="badge owner">👑 Super Admin<br><span style="opacity:.8">'+esc(S.name)+'</span></div>':'<div class="badge rs">🏪 '+esc(m?m.nombre:'')+'<br><span style="opacity:.8">Créditos: '+credTxt(m)+'</span></div>';
+  const decos=S.decos,c=document.getElementById('content');
+  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo']};
+  document.getElementById('ttl').textContent=T[S.view][0];document.getElementById('tsub').textContent=T[S.view][1];
+  if(S.view==='dashboard'){
+    const auth=decos.filter(d=>d.estado==='autorizado').length,pend=decos.filter(d=>d.estado==='pendiente').length,reb=decos.filter(d=>d.vivo==='reblock').length;
+    c.innerHTML='<div class="kpis">'+kpi(auth,'Decos autorizados','#4ade80')+kpi(pend,'Pendientes','#f59e0b')+kpi(reb,'⚠️ Re-bloqueados','#f87171')+(A?kpi(S.resellers.length,'Revendedores','#22e3c6'):kpi(credTxt(m),'Mis créditos','#f5c542'))+'</div>'+
+      (A&&pendRc?'<div class="sec">💰 Recargas pendientes ('+pendRc+')</div>'+rechargeTable(S.recargas.filter(r=>r.estado==='pendiente')):'')+
+      '<div class="sec">Pendientes de aprobar</div>'+decoTable(decos.filter(d=>d.estado==='pendiente'))+
+      '<div class="sec">Últimos decos</div>'+decoTable(decos.slice(-6).reverse());
+  } else if(S.view==='decos'){ c.innerHTML='<div class="bar"><button class="btn" onclick="addDeco()">+ Registrar deco</button></div>'+decoTable(decos);
+  } else if(S.view==='resellers'){ c.innerHTML='<div class="bar"><button class="btn" onclick="addReseller()">+ Nuevo revendedor</button></div>'+resellerTable();
+  } else if(S.view==='credits'){ c.innerHTML='<div class="sec">Créditos por revendedor</div>'+resellerTable();
+  } else if(S.view==='recharges'){
+    c.innerHTML='<div class="bar"><button class="btn" onclick="genVoucher()">+ Generar voucher</button></div>'+
+      '<div class="sec">Solicitudes de recarga</div>'+rechargeTable(S.recargas)+
+      '<div class="sec">Vouchers</div>'+voucherTable();
+  } else if(S.view==='access'){ c.innerHTML=accessTable();
+  } else if(S.view==='wallet'){
+    c.innerHTML='<div class="kpis">'+kpi(credTxt(m),'Mis créditos','#f5c542')+'</div>'+
+      '<div class="bar"><button class="btn" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>'+
+      '<div class="sec">Mis solicitudes</div>'+rechargeTable(S.recargas);
+  }
+}
+function kpi(n,l,col){return '<div class="kpi"><div class="n" style="color:'+col+'">'+n+'</div><div class="l">'+l+'</div></div>';}
+function go(v){S.view=v;render();}
+function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos.</div>';
+  const rows=list.map(d=>{let a='';
+    if(A){ if(d.estado==='pendiente')a='<button class="btn g sm" onclick="decoAuthorize(\''+d.id+'\')">✓ (-1 cr)</button><button class="btn red sm" onclick="decoSet(\''+d.id+'\',\'rechazado\')">✕</button>';
+      else if(d.estado==='autorizado')a='<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button><button class="btn red sm" onclick="decoSet(\''+d.id+'\',\'bloqueado\')">Bloquear</button>';
+      else if(d.estado==='bloqueado')a='<button class="btn g sm" onclick="decoSet(\''+d.id+'\',\'autorizado\')">Reactivar</button>';
+      a+='<button class="btn ghost sm" onclick="delDeco(\''+d.id+'\')">🗑</button>';
+    } else a=d.estado==='pendiente'?'<span class="chip p">Esperando</span>':'<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button>';
+    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+liveChip(d.vivo)+'</td><td>'+stChip(d.estado)+'</td><td class="act">'+a+'</td></tr>';}).join('');
+  return '<table><tr><th>MAC / ID</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Estado en vivo</th><th>Autorización</th><th>Acciones</th></tr>'+rows+'</table>';}
+function resellerTable(){if(!S.resellers.length)return '<div class="empty">Aún no hay revendedores. Crea el primero.</div>';
+  const rows=S.resellers.map(r=>{const dc=S.decos.filter(d=>d.reseller_id===r.id).length;const cr=r.ilimitado?'<span class="chip inf">∞ Ilimitado</span>':'<span class="cred">'+(r.creditos||0)+'</span>';
+    return '<tr><td><b>'+esc(r.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">@'+esc(r.usuario||'—')+'</span></td><td>'+lvlChip(r.nivel)+'</td><td>'+cr+'</td><td>'+dc+'</td><td>'+(r.estado==='activo'?'<span class="chip a">Activo</span>':'<span class="chip b">Suspendido</span>')+'</td><td class="act"><button class="btn sm" onclick="addCredits(byId(S.resellers,\''+r.id+'\'))">+ Cr</button><button class="btn ghost sm" onclick="setCreditMode(byId(S.resellers,\''+r.id+'\'))">Modo</button><button class="btn ghost sm" onclick="resetPass(byId(S.resellers,\''+r.id+'\'))">🔑</button><button class="btn ghost sm" onclick="toggleReseller(byId(S.resellers,\''+r.id+'\'))">'+(r.estado==='activo'?'Suspender':'Activar')+'</button></td></tr>';}).join('');
+  return '<table><tr><th>Revendedor</th><th>Nivel</th><th>Créditos</th><th>Decos</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+function rcChip(s){const m={pendiente:['p','Pendiente'],aprobada:['a','Aprobada'],rechazada:['r','Rechazada']};const x=m[s]||['b',s];return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}
+function rechargeTable(list){if(!list.length)return '<div class="empty">Sin solicitudes.</div>';const A=admin();
+  const rows=list.map(rc=>{let a='';if(A&&rc.estado==='pendiente')a='<button class="btn g sm" onclick="approveRecharge(byId(S.recargas,\''+rc.id+'\'))">Aprobar</button><button class="btn red sm" onclick="rejectRecharge(byId(S.recargas,\''+rc.id+'\'))">Rechazar</button>';else a=rc.acreditado?('+'+rc.acreditado+' cr'):'—';
+    return '<tr>'+(A?'<td><b>'+esc(rName(rc.reseller_id))+'</b></td>':'')+'<td>'+esc(rc.monto||'—')+'</td><td>'+esc(rc.referencia||'—')+'</td><td>'+when(rc.creado)+'</td><td>'+rcChip(rc.estado)+'</td><td class="act">'+a+'</td></tr>';}).join('');
+  return '<table><tr>'+(A?'<th>Revendedor</th>':'')+'<th>Pide</th><th>Comprobante/ref</th><th>Fecha</th><th>Estado</th><th></th></tr>'+rows+'</table>';}
+function voucherTable(){if(!S.vouchers.length)return '<div class="empty">Sin vouchers. Genera uno.</div>';
+  const rows=S.vouchers.map(v=>'<tr><td class="mono">'+esc(v.codigo)+'</td><td class="cred">'+v.creditos+'</td><td>'+(v.usado?'<span class="chip b">Usado'+(v.usado_por?' · '+esc(v.usado_por):'')+'</span>':'<span class="chip a">Disponible</span>')+'</td><td>'+when(v.creado)+'</td></tr>').join('');
+  return '<table><tr><th>Código</th><th>Créditos</th><th>Estado</th><th>Creado</th></tr>'+rows+'</table>';}
+function accessTable(){if(!S.accesos.length)return '<div class="empty">Sin accesos registrados aún.</div>';
+  const rows=S.accesos.map(a=>'<tr><td><b>'+esc(a.nombre)+'</b></td><td>'+(a.rol==='admin'?'<span class="chip gold">Admin</span>':'<span class="chip a">Revendedor</span>')+'</td><td>'+when(a.creado)+'</td></tr>').join('');
+  return '<table><tr><th>Usuario</th><th>Rol</th><th>Fecha y hora</th></tr>'+rows+'</table>';}
+function byId(arr,id){return arr.find(x=>x.id===id);}
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;
+document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
+</script>
+</body></html>
