@@ -1,5 +1,5 @@
 -- ================= ZORRO · BLINDAJE (RLS + RPC) =================
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- Sesiones (tokens de login)
 create table if not exists sesiones (
@@ -26,7 +26,7 @@ revoke all on admins, resellers, decos, ordenes, vouchers, recargas, accesos, se
 
 -- ===== Helper: validar token =====
 create or replace function _zorro_auth(p_token text)
-returns sesiones language plpgsql security definer set search_path=public,pg_temp as $$
+returns sesiones language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin
   select * into s from sesiones where token=p_token and expira>now();
@@ -37,13 +37,13 @@ revoke all on function _zorro_auth(text) from public, anon, authenticated;
 
 -- ===== ¿Falta crear el super admin? =====
 create or replace function zorro_needs_setup()
-returns boolean language sql security definer set search_path=public,pg_temp as $$
+returns boolean language sql security definer set search_path=public,extensions,pg_temp as $$
   select (select count(*) from admins)=0;
 $$;
 
 -- ===== Login (bcrypt) =====
 create or replace function zorro_login(p_usuario text, p_password text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare a admins; r resellers; tok text; sid uuid; role text; nm text;
 begin
   select * into a from admins where lower(usuario)=lower(p_usuario);
@@ -66,7 +66,7 @@ end;$$;
 
 -- ===== Crear super admin (solo si no existe ninguno) =====
 create or replace function zorro_bootstrap_admin(p_usuario text, p_password text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 begin
   if (select count(*) from admins)>0 then raise exception 'YA_EXISTE'; end if;
   insert into admins(usuario,pass_hash) values(p_usuario, crypt(p_password, gen_salt('bf')));
@@ -75,13 +75,13 @@ end;$$;
 
 -- ===== Cerrar sesión =====
 create or replace function zorro_logout(p_token text)
-returns void language sql security definer set search_path=public,pg_temp as $$
+returns void language sql security definer set search_path=public,extensions,pg_temp as $$
   delete from sesiones where token=p_token;
 $$;
 
 -- ===== Estado (lo que el usuario puede ver, filtrado por rol) =====
 create or replace function zorro_state(p_token text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin
   s:=_zorro_auth(p_token);
@@ -106,7 +106,7 @@ end;$$;
 
 -- ===== Acciones admin =====
 create or replace function zorro_add_reseller(p_token text,p_nombre text,p_usuario text,p_password text,p_ilimitado boolean,p_creditos int,p_nivel text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin
   s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
@@ -117,7 +117,7 @@ exception when unique_violation then raise exception 'USUARIO_EXISTE';
 end;$$;
 
 create or replace function zorro_add_credits(p_token text,p_id uuid,p_delta int)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   update resellers set creditos=coalesce(creditos,0)+p_delta, ilimitado=false where id=p_id;
@@ -125,7 +125,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_set_credit_mode(p_token text,p_id uuid,p_ilimitado boolean,p_creditos int)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   if p_ilimitado then update resellers set ilimitado=true where id=p_id;
@@ -134,7 +134,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_toggle_reseller(p_token text,p_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   update resellers set estado=case when estado='activo' then 'suspendido' else 'activo' end where id=p_id;
@@ -142,7 +142,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_reset_pass(p_token text,p_id uuid,p_password text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   update resellers set pass_hash=crypt(p_password,gen_salt('bf')) where id=p_id;
@@ -150,7 +150,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_gen_voucher(p_token text,p_creditos int)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; cod text;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   cod:='ZV-'||upper(substr(md5(random()::text),1,6));
@@ -159,7 +159,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_approve_recharge(p_token text,p_id uuid,p_creditos int)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; rc recargas;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   select * into rc from recargas where id=p_id; if not found then raise exception 'NO_EXISTE'; end if;
@@ -169,7 +169,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_reject_recharge(p_token text,p_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   update recargas set estado='rechazada' where id=p_id;
@@ -178,7 +178,7 @@ end;$$;
 
 -- ===== Decos =====
 create or replace function zorro_add_deco(p_token text,p_mac text,p_operador text,p_reseller_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; rid uuid; est text;
 begin s:=_zorro_auth(p_token);
   if s.rol='reseller' then rid:=s.user_id; est:='pendiente'; else rid:=p_reseller_id; est:='autorizado'; end if;
@@ -187,7 +187,7 @@ begin s:=_zorro_auth(p_token);
 end;$$;
 
 create or replace function zorro_deco_authorize(p_token text,p_deco_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; d decos; r resellers;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   select * into d from decos where id=p_deco_id; if not found then raise exception 'NO_EXISTE'; end if;
@@ -206,7 +206,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_deco_set(p_token text,p_deco_id uuid,p_estado text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   update decos set estado=p_estado where id=p_deco_id;
@@ -215,7 +215,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN
 end;$$;
 
 create or replace function zorro_deco_repair(p_token text,p_deco_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; d decos;
 begin s:=_zorro_auth(p_token);
   select * into d from decos where id=p_deco_id; if not found then raise exception 'NO_EXISTE'; end if;
@@ -225,7 +225,7 @@ begin s:=_zorro_auth(p_token);
 end;$$;
 
 create or replace function zorro_del_deco(p_token text,p_deco_id uuid)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
   delete from decos where id=p_deco_id;
@@ -234,7 +234,7 @@ end;$$;
 
 -- ===== Acciones revendedor =====
 create or replace function zorro_pedir_recarga(p_token text,p_monto int,p_referencia text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones;
 begin s:=_zorro_auth(p_token); if s.rol<>'reseller' then raise exception 'FORBIDDEN'; end if;
   insert into recargas(reseller_id,monto,referencia,estado) values(s.user_id,p_monto,p_referencia,'pendiente');
@@ -242,7 +242,7 @@ begin s:=_zorro_auth(p_token); if s.rol<>'reseller' then raise exception 'FORBID
 end;$$;
 
 create or replace function zorro_canjear_voucher(p_token text,p_codigo text)
-returns json language plpgsql security definer set search_path=public,pg_temp as $$
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare s sesiones; v vouchers;
 begin s:=_zorro_auth(p_token); if s.rol<>'reseller' then raise exception 'FORBIDDEN'; end if;
   select * into v from vouchers where upper(codigo)=upper(p_codigo) and not usado for update;
