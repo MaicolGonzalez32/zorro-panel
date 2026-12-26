@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang=es><head><meta charset=UTF-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Zorro demo</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{margin:0;background:#070b14;background-image:radial-gradient(900px 500px at 15% -5%,rgba(226,86,15,.10),transparent),radial-gradient(800px 500px at 100% 0%,rgba(34,227,198,.06),transparent);font-family:'Segoe UI',system-ui,sans-serif;color:#e8f0ff}
+.fox{background:linear-gradient(150deg,#ff9a3c,#e2560f);display:grid;place-items:center}
+.gate{position:fixed;inset:0;background:radial-gradient(700px 400px at 50% -10%,#2a1606,transparent),#070b14;display:flex;align-items:center;justify-content:center;z-index:100}
+.box{width:360px;background:#0c1322;border:1px solid #1b2740;border-radius:20px;padding:34px;text-align:center}
+.box .lg{width:64px;height:64px;border-radius:17px;margin:0 auto 16px;padding:10px}
+.box h2{font-size:22px}.box .by{font-size:11px;color:#9a8366;font-weight:700;letter-spacing:1.5px;margin-top:2px}
+.box p{color:#8595b5;font-size:13px;margin:6px 0 22px}
+.box input{width:100%;background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:13px 14px;color:#fff;font-size:15px;margin-bottom:12px}
+.box input:focus{outline:none;border-color:#ff9a3c}
+.box .btn{width:100%;margin-top:6px}
+.box .err{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
+.btn{background:linear-gradient(90deg,#ff9a3c,#e2560f);color:#2a1000;border:none;font-weight:800;padding:12px 18px;border-radius:11px;cursor:pointer;font-size:14px}
+.app{display:flex;min-height:100vh}
+.side{width:234px;background:#0b1120;border-right:1px solid #1b2740;padding:22px 14px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;padding:0 6px}
+.logo .f{width:38px;height:38px;border-radius:11px;padding:6px}
+.logo .by{font-size:9px;color:#9a8366;font-weight:700;letter-spacing:1px;display:block}
+.nav{margin-top:22px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;color:#9fb0cc;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:3px;position:relative}
+.nav a:hover{background:#121c2e;color:#cfe0ff}
+.nav a.on{background:linear-gradient(90deg,rgba(255,154,60,.18),rgba(255,154,60,.04));color:#ff9a3c;box-shadow:inset 3px 0 0 #ff9a3c}
+.nav a .dot{position:absolute;right:12px;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.badge{margin-top:18px;border-radius:12px;padding:12px;font-size:12px}
+.badge.owner{background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.35);color:#f5c542}
+.badge.rs{background:rgba(34,227,198,.1);border:1px solid rgba(34,227,198,.35);color:#22e3c6}
+.logout{margin-top:10px;width:100%;background:#0e1726;border:1px solid #2a3a55;color:#9fb0cc;padding:9px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600}
+.conn{margin-top:8px;font-size:10px;text-align:center;color:#4ade80}
+.conn.off{color:#f87171}
+.main{flex:1;padding:24px 28px}
+.top{display:flex;align-items:center;margin-bottom:20px}
+.top h1{font-size:23px;font-weight:800}.top .sub{color:#8595b5;font-size:13px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{position:relative;background:linear-gradient(160deg,#101c30,#0a1220);border:1px solid #1d2d45;border-radius:16px;padding:18px;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff9a3c,#e2560f)}
+.kpi .n{font-size:30px;font-weight:800;line-height:1}.kpi .l{color:#8595b5;font-size:12px;margin-top:6px}
+.sec{font-size:15px;font-weight:700;margin:4px 0 12px}
+.btn.g{background:linear-gradient(90deg,#22c55e,#16a34a);color:#04120a}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn.ghost{background:#0e1726;border:1px solid #2a3a55;color:#cbd5e1}
+.btn.red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+table{width:100%;border-collapse:collapse;background:#0b1220;border:1px solid #1d2d45;border-radius:14px;overflow:hidden;margin-bottom:22px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#7f93b3;padding:12px 15px;border-bottom:1px solid #1d2d45}
+td{padding:11px 15px;border-bottom:1px solid #141f30;font-size:13px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td,table tr:hover td{background:#0e1826}
+.btn{transition:transform .08s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.mac{font-family:monospace;color:#9fe6ff}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.chip.a{background:rgba(34,197,94,.15);color:#4ade80}.chip.p{background:rgba(245,158,11,.15);color:#f59e0b}
+.chip.r{background:rgba(239,68,68,.15);color:#f87171}.chip.b{background:rgba(148,163,184,.15);color:#94a3b8}
+.chip.gold{background:rgba(245,197,66,.15);color:#f5c542}.chip.slv{background:rgba(203,213,225,.15);color:#cbd5e1}.chip.brz{background:rgba(205,127,50,.18);color:#e8a05a}
+.chip.inf{background:rgba(139,92,246,.18);color:#c4b5fd}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.empty{color:#8595b5;padding:20px;text-align:center;font-size:13px}
+.cred{font-weight:800;color:#f5c542}
+.hide{display:none}
+.mono{font-family:monospace;color:#c4b5fd}
+.ov{position:fixed;inset:0;background:rgba(3,6,12,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;animation:fade .15s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mc{width:580px;max-width:100%;max-height:90vh;overflow:auto;background:linear-gradient(160deg,#101a2c,#0a1018);border:1px solid #27385a;border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mc h3{font-size:21px;font-weight:800}
+.mch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:12px}
+.telg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.telc{background:#0a111e;border:1px solid #1d2d45;border-radius:13px;padding:12px}
+.telc .v{font-size:16px;font-weight:800;color:#e8f0ff}.telc .k{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#7f93b3;margin-top:3px}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.actb{display:flex;align-items:center;gap:11px;padding:14px;border-radius:14px;border:1px solid #243a57;background:#0e1726;color:#e8f0ff;cursor:pointer;font-size:14px;font-weight:600;text-align:left}
+.actb:hover{border-color:#ff9a3c;background:#141f33}
+.actb .i{font-size:20px;flex-shrink:0}
+.actb.go{background:linear-gradient(90deg,#22c55e,#16a34a);color:#04120a;border:none}
+.actb.danger:hover{border-color:#f87171;background:rgba(239,68,68,.1)}
+.xclose{background:#0e1726;border:1px solid #2a3a55;color:#9fb0cc;width:36px;height:36px;border-radius:11px;cursor:pointer;font-size:15px;flex-shrink:0}
+</style></head><body>
+<div class="app">
+  <div class="side">
+    <div class="logo"><div class="fox f" style="width:38px;height:38px;border-radius:11px;padding:6px"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div><div>Zorro<span class="by">PANEL · by MaicolG</span></div></div>
+    <div class="nav">
+      <a class="on">▦ Dashboard</a><a>📺 Decos</a><a>📡 Monitoreo</a><a>👥 Revendedores</a><a>💳 Créditos</a><a>💰 Recargas<span class="dot">2</span></a><a>🛒 Tienda</a><a>🕑 Accesos</a>
+    </div>
+    <div class="badge owner">👑 Super Admin<br><span style="opacity:.8">maicol</span></div>
+    <button class="logout">Cerrar sesión</button>
+    <div class="conn">● conectado · seguro</div>
+  </div>
+  <div class="main">
+    <div class="top"><div><h1>Dashboard</h1><div class="sub">Resumen general</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="n" style="color:#4ade80">128</div><div class="l">Decos autorizados</div></div>
+      <div class="kpi"><div class="n" style="color:#f59e0b">7</div><div class="l">Pendientes</div></div>
+      <div class="kpi"><div class="n" style="color:#f87171">2</div><div class="l">⚠️ Re-bloqueados</div></div>
+      <div class="kpi"><div class="n" style="color:#22e3c6">16</div><div class="l">Revendedores</div></div>
+    </div>
+    <div class="sec">Últimos decos</div>
+    <table><tr><th>MAC / ID</th><th>Operador</th><th>Revendedor</th><th>Conexión</th><th>Estado</th><th>Acciones</th></tr>
+      <tr><td class="mac">AA:BB:CC:01</td><td>Entel</td><td>Raúl</td><td><span class="chip a">🟢 En línea</span></td><td><span class="chip a">Autorizado</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
+      <tr><td class="mac">AA:BB:CC:02</td><td>Mundo</td><td>Camila</td><td><span class="chip b">⚫ hace 4m</span></td><td><span class="chip p">Pendiente</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
+      <tr><td class="mac">AA:BB:CC:03</td><td>Fuse</td><td>Diego</td><td><span class="chip a">🟢 En línea</span></td><td><span class="chip r">Bloqueado</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
+    </table>
+  </div>
+</div>
+<div id="modal"><div class="ov"><div class="mc">
+  <div class="mch"><div><h3>AA:BB:CC:01</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">Entel · <span class="chip a">Autorizado</span> · Raúl</div></div><button class="xclose">✕</button></div>
+  <div class="telg">
+    <div class="telc"><div class="v">🟢 En línea</div><div class="k">Conexión</div></div>
+    <div class="telc"><div class="v">hace 12s</div><div class="k">Última señal</div></div>
+    <div class="telc"><div class="v">41C</div><div class="k">Temp</div></div>
+    <div class="telc"><div class="v">512MB</div><div class="k">RAM libre</div></div>
+    <div class="telc"><div class="v">2.0GB</div><div class="k">RAM total</div></div>
+    <div class="telc"><div class="v">3.1GB</div><div class="k">Almacenam.</div></div>
+    <div class="telc"><div class="v">X96 Max</div><div class="k">Modelo</div></div>
+    <div class="telc"><div class="v">v11</div><div class="k">Android</div></div>
+    <div class="telc"><div class="v">8h 20m</div><div class="k">Encendido</div></div>
+  </div>
+  <div class="sec" style="margin-bottom:0">Acciones</div>
+  <div class="acts">
+    <button class="actb go"><span class="i">✅</span><span>Desbloquear</span></button>
+    <button class="actb"><span class="i">🔧</span><span>Reparar / reaplicar</span></button>
+    <button class="actb"><span class="i">📲</span><span>Instalar app</span></button>
+    <button class="actb danger"><span class="i">🧹</span><span>Borrar datos</span></button>
+    <button class="actb"><span class="i">🔄</span><span>Reiniciar deco</span></button>
+    <button class="actb danger"><span class="i">🚫</span><span>Bloquear</span></button>
+  </div>
+</div></div></div>
+</body></html>
