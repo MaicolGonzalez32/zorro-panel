@@ -249,23 +249,45 @@ function kpi(n,l,col){return '<div class="kpi"><div class="n" style="color:'+col
 function go(v){S.view=v;render();}
 function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos. Registra el primero.</div>';
   const rows=list.map(d=>{const o=online(d);
-    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+(o?'<span class="chip a">🟢 En línea</span>':'<span class="chip b">⚫ '+hace(d.ultimo_latido)+'</span>')+'</td><td>'+stChip(d.estado)+'</td><td class="act"><button class="btn sm" onclick="openDeco(\''+d.id+'\')">⚙ Controlar</button></td></tr>';}).join('');
-  return '<table><tr><th>MAC / ID</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Conexión</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+    const nom=d.alias?'<b>'+esc(d.alias)+'</b><br><span class="mac" style="font-size:11px">'+esc(d.mac)+'</span>':'<span class="mac">'+esc(d.mac)+'</span>';
+    return '<tr><td>'+nom+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+(o?'<span class="chip a">🟢 En línea</span>':'<span class="chip b">⚫ '+hace(d.ultimo_latido)+'</span>')+'</td><td>'+stChip(d.estado)+'</td><td class="act"><button class="btn sm" onclick="openDeco(\''+d.id+'\')">⚙ Controlar</button></td></tr>';}).join('');
+  return '<table><tr><th>Deco</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Conexión</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
 function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
 function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=admin();const o=online(d);const t=d.telemetria||{};
   const acts=[];
   if(d.estado==='pendiente'||d.estado==='bloqueado')acts.push(ab('✅','Desbloquear',"decoAuthorize('"+id+"');closeDeco()",'go'));
+  acts.push(ab('👁','Ver pantalla',"verPantalla('"+id+"')"));
   acts.push(ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()"));
   acts.push(ab('📲','Instalar app',"installOn('"+id+"')"));
-  acts.push(ab('🧹','Borrar datos',"wipeOn('"+id+"')",'danger'));
   acts.push(ab('🔄','Reiniciar deco',"rebootOn('"+id+"')"));
+  acts.push(ab('🧹','Borrar datos',"wipeOn('"+id+"')",'danger'));
+  acts.push(ab('📋','Ver logs',"verLogs('"+id+"')"));
+  acts.push(ab('✏️','Ponerle nombre',"renombrar('"+id+"')"));
   if(A){acts.push(ab('🚫','Bloquear',"decoSet('"+id+"','bloqueado');closeDeco()",'danger'));acts.push(ab('🗑','Eliminar deco',"delDeco('"+id+"');closeDeco()",'danger'));}
   const tel=[['Conexión',o?'🟢 En línea':'⚫ Offline'],['Última señal',hace(d.ultimo_latido)],['Temp',(t.temp_c||'—')],['RAM libre',(t.ram_libre||'—')],['RAM total',(t.ram_total||'—')],['Almacenam.',(t.alm_libre||'—')],['Modelo',(t.modelo||'—')],['Android',(t.android?('v'+t.android):'—')],['Encendido',(t.uptime_min?(Math.floor(t.uptime_min/60)+'h '+(t.uptime_min%60)+'m'):'—')]];
-  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>'+esc(d.mac)+'</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">'+esc(d.operador||'—')+' · '+stChip(d.estado)+(A?' · '+esc(rName(d.reseller_id)):'')+'</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
-    '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+
+  const alerta=t.ram_baja?'<div class="chip r" style="display:block;padding:10px 12px;margin-bottom:10px;text-align:center">⚠️ Memoria baja en este deco — conviene limpiar o reiniciar</div>':'';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>'+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">'+(d.alias?'<span class="mac">'+esc(d.mac)+'</span> · ':'')+esc(d.operador||'—')+' · '+stChip(d.estado)+(A?' · '+esc(rName(d.reseller_id)):'')+'</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
+    '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+alerta+
     '<div class="sec" style="margin-bottom:0">Acciones</div><div class="acts">'+acts.join('')+'</div></div></div>';
 }
-function closeDeco(){document.getElementById('modal').innerHTML='';}
+function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}document.getElementById('modal').innerHTML='';}
+let screenTimer=null;
+function verPantalla(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  rpc('zorro_deco_watch',{p_token:S.token,p_deco_id:id});
+  const key=(k,t)=>'<button class="actb" style="justify-content:center;padding:12px" onclick="decoInput(\''+id+'\',\'key\',0,0,\''+k+'\')">'+t+'</button>';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:760px"><div class="mch"><div><h3>👁 '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Pantalla en vivo · toca la imagen para hacer clic en el deco</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
+    '<div style="position:relative;background:#000;border-radius:12px;overflow:hidden;margin:12px 0;min-height:200px"><img id="scrimg" style="width:100%;display:block;cursor:crosshair" onclick="tapImg(event,\''+id+'\')"><div id="scrwait" style="position:absolute;inset:0;display:grid;place-items:center;color:#8595b5;font-size:13px">Conectando con el deco… (necesita estar en línea)</div></div>'+
+    '<div class="acts" style="grid-template-columns:repeat(4,1fr)">'+key('DPAD_UP','▲')+key('DPAD_DOWN','▼')+key('DPAD_LEFT','◀')+key('DPAD_RIGHT','▶')+key('DPAD_CENTER','● OK')+key('BACK','↩ Atrás')+key('HOME','⌂ Home')+key('POWER','⏻ Power')+'</div></div></div>';
+  if(screenTimer)clearInterval(screenTimer);
+  const tick=async()=>{const{data,error}=await rpc('zorro_deco_screen_get',{p_token:S.token,p_deco_id:id});if(error||!data)return;if(data.img){const im=document.getElementById('scrimg'),w=document.getElementById('scrwait');if(im){im.src=data.img;if(w)w.style.display='none';}}};
+  tick();screenTimer=setInterval(tick,1600);
+}
+function tapImg(e,id){const im=e.target,r=im.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*1000),y=Math.round((e.clientY-r.top)/r.height*1000);rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:'tap',p_x:x,p_y:y,p_key:''});}
+function decoInput(id,modo,x,y,key){rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:modo,p_x:x,p_y:y,p_key:key});}
+async function renombrar(id){const d=S.decos.find(x=>x.id===id);const n=prompt('Nombre para este deco (ej. "TV Living de Juan"):',d&&d.alias||'');if(n===null)return;closeDeco();act('zorro_deco_rename',{p_token:S.token,p_deco_id:id,p_alias:n},'✓ Nombre guardado');}
+async function verLogs(id){const{data,error}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const d=S.decos.find(x=>x.id===id);const rows=(error||!data||!data.length)?'<div class="empty">Sin logs todavía.</div>':'<table><tr><th>Nivel</th><th>Mensaje</th><th>Cuándo</th></tr>'+data.map(l=>'<tr><td>'+(l.nivel==='error'?'<span class="chip r">error</span>':l.nivel==='warn'?'<span class="chip p">warn</span>':'<span class="chip a">info</span>')+'</td><td style="white-space:normal;max-width:360px">'+esc(l.msg)+'</td><td>'+when(l.creado)+'</td></tr>').join('')+'</table>';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📋 Logs · '+esc(d&&(d.alias||d.mac))+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Errores y eventos del deco</div></div><button class="xclose" onclick="openDeco(\''+id+'\')">✕</button></div>'+rows+'</div></div>';
+}
 async function installOn(id){if(!S.apps||!S.apps.length){alert('Primero agrega apps en la Tienda.');return;}const names=S.apps.map((a,i)=>(i+1)+') '+a.nombre).join('\n');const n=parseInt(prompt('¿Cuál app instalar?\n\n'+names));if(!n||n<1||n>S.apps.length)return;const a=S.apps[n-1];closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar',p_payload:{url:a.url,paquete:a.paquete||''}},'📲 Instalando '+a.nombre+' en el deco…');}
 async function wipeOn(id){const paq=prompt('¿Qué borrar? Vacío = launcher del operador, o escribe el paquete (ej. com.entel.launcher):','');if(paq===null)return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'limpiar',p_payload:{paquete:paq}},'🧹 Orden de borrar datos enviada.');}
 async function rebootOn(id){if(!confirm('¿Reiniciar el deco?'))return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'reiniciar',p_payload:{}},'🔄 Reiniciando deco…');}
@@ -321,7 +343,7 @@ async function uploadApk(e){
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
 async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
