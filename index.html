@@ -56,6 +56,21 @@ tr:last-child td{border-bottom:none}
 .cred{font-weight:800;color:#f5c542}
 .hide{display:none}
 .mono{font-family:monospace;color:#c4b5fd}
+.ov{position:fixed;inset:0;background:rgba(3,6,12,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;animation:fade .15s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mc{width:580px;max-width:100%;max-height:90vh;overflow:auto;background:linear-gradient(160deg,#101a2c,#0a1018);border:1px solid #27385a;border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mc h3{font-size:21px;font-weight:800}
+.mch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:12px}
+.telg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.telc{background:#0a111e;border:1px solid #1d2d45;border-radius:13px;padding:12px}
+.telc .v{font-size:16px;font-weight:800;color:#e8f0ff}.telc .k{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#7f93b3;margin-top:3px}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.actb{display:flex;align-items:center;gap:11px;padding:14px;border-radius:14px;border:1px solid #243a57;background:#0e1726;color:#e8f0ff;cursor:pointer;font-size:14px;font-weight:600;text-align:left}
+.actb:hover{border-color:#ff9a3c;background:#141f33}
+.actb .i{font-size:20px;flex-shrink:0}
+.actb.go{background:linear-gradient(90deg,#22c55e,#16a34a);color:#04120a;border:none}
+.actb.danger:hover{border-color:#f87171;background:rgba(239,68,68,.1)}
+.xclose{background:#0e1726;border:1px solid #2a3a55;color:#9fb0cc;width:36px;height:36px;border-radius:11px;cursor:pointer;font-size:15px;flex-shrink:0}
 </style></head>
 <body>
 <div class="gate" id="gate">
@@ -83,6 +98,7 @@ tr:last-child td{border-bottom:none}
     <div id="content"></div>
   </div>
 </div>
+<div id="modal"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL='https://xednowvuyugnjzgbdnog.supabase.co';
@@ -204,15 +220,28 @@ function render(){
 }
 function kpi(n,l,col){return '<div class="kpi"><div class="n" style="color:'+col+'">'+n+'</div><div class="l">'+l+'</div></div>';}
 function go(v){S.view=v;render();}
-function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos.</div>';
-  const rows=list.map(d=>{let a='';
-    if(A){ if(d.estado==='pendiente')a='<button class="btn g sm" onclick="decoAuthorize(\''+d.id+'\')">✓ (-1 cr)</button><button class="btn red sm" onclick="decoSet(\''+d.id+'\',\'rechazado\')">✕</button>';
-      else if(d.estado==='autorizado')a='<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button><button class="btn red sm" onclick="decoSet(\''+d.id+'\',\'bloqueado\')">Bloquear</button>';
-      else if(d.estado==='bloqueado')a='<button class="btn g sm" onclick="decoSet(\''+d.id+'\',\'autorizado\')">Reactivar</button>';
-      a+='<button class="btn ghost sm" onclick="delDeco(\''+d.id+'\')">🗑</button>';
-    } else { if(d.estado==='pendiente')a='<button class="btn g sm" onclick="decoAuthorize(\''+d.id+'\')">✓ Desbloquear</button>'; else if(d.estado==='bloqueado')a='<span class="chip b">Bloqueado</span>'; else a='<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button>'; }
-    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+liveChip(d.vivo)+'</td><td>'+stChip(d.estado)+'</td><td class="act">'+a+'</td></tr>';}).join('');
-  return '<table><tr><th>MAC / ID</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Estado en vivo</th><th>Autorización</th><th>Acciones</th></tr>'+rows+'</table>';}
+function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos. Registra el primero.</div>';
+  const rows=list.map(d=>{const o=online(d);
+    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+(o?'<span class="chip a">🟢 En línea</span>':'<span class="chip b">⚫ '+hace(d.ultimo_latido)+'</span>')+'</td><td>'+stChip(d.estado)+'</td><td class="act"><button class="btn sm" onclick="openDeco(\''+d.id+'\')">⚙ Controlar</button></td></tr>';}).join('');
+  return '<table><tr><th>MAC / ID</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Conexión</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
+function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=admin();const o=online(d);const t=d.telemetria||{};
+  const acts=[];
+  if(d.estado==='pendiente'||d.estado==='bloqueado')acts.push(ab('✅','Desbloquear',"decoAuthorize('"+id+"');closeDeco()",'go'));
+  acts.push(ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()"));
+  acts.push(ab('📲','Instalar app',"installOn('"+id+"')"));
+  acts.push(ab('🧹','Borrar datos',"wipeOn('"+id+"')",'danger'));
+  acts.push(ab('🔄','Reiniciar deco',"rebootOn('"+id+"')"));
+  if(A){acts.push(ab('🚫','Bloquear',"decoSet('"+id+"','bloqueado');closeDeco()",'danger'));acts.push(ab('🗑','Eliminar deco',"delDeco('"+id+"');closeDeco()",'danger'));}
+  const tel=[['RAM libre',(t.ram_libre||'—')],['Almacenamiento',(t.alm_libre||'—')],['Temp',(t.temp_c||'—')],['Modelo',(t.modelo||'—')],['Android',(t.android||'—')],['Conexión',o?'🟢 En línea':'⚫ '+hace(d.ultimo_latido)]];
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>'+esc(d.mac)+'</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">'+esc(d.operador||'—')+' · '+stChip(d.estado)+(A?' · '+esc(rName(d.reseller_id)):'')+'</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
+    '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+
+    '<div class="sec" style="margin-bottom:0">Acciones</div><div class="acts">'+acts.join('')+'</div></div></div>';
+}
+function closeDeco(){document.getElementById('modal').innerHTML='';}
+async function installOn(id){if(!S.apps||!S.apps.length){alert('Primero agrega apps en la Tienda.');return;}const names=S.apps.map((a,i)=>(i+1)+') '+a.nombre).join('\n');const n=parseInt(prompt('¿Cuál app instalar?\n\n'+names));if(!n||n<1||n>S.apps.length)return;const a=S.apps[n-1];closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar',p_payload:{url:a.url,paquete:a.paquete||''}},'📲 Instalando '+a.nombre+' en el deco…');}
+async function wipeOn(id){const paq=prompt('¿Qué borrar? Vacío = launcher del operador, o escribe el paquete (ej. com.entel.launcher):','');if(paq===null)return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'limpiar',p_payload:{paquete:paq}},'🧹 Orden de borrar datos enviada.');}
+async function rebootOn(id){if(!confirm('¿Reiniciar el deco?'))return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'reiniciar',p_payload:{}},'🔄 Reiniciando deco…');}
 function resellerTable(){if(!S.resellers.length)return '<div class="empty">Aún no hay revendedores. Crea el primero.</div>';
   const rows=S.resellers.map(r=>{const dc=S.decos.filter(d=>d.reseller_id===r.id).length;const cr=r.ilimitado?'<span class="chip inf">∞ Ilimitado</span>':'<span class="cred">'+(r.creditos||0)+'</span>';
     return '<tr><td><b>'+esc(r.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">@'+esc(r.usuario||'—')+'</span></td><td>'+lvlChip(r.nivel)+'</td><td>'+cr+'</td><td>'+dc+'</td><td>'+(r.estado==='activo'?'<span class="chip a">Activo</span>':'<span class="chip b">Suspendido</span>')+'</td><td class="act"><button class="btn sm" onclick="addCredits(byId(S.resellers,\''+r.id+'\'))">+ Cr</button><button class="btn ghost sm" onclick="setCreditMode(byId(S.resellers,\''+r.id+'\'))">Modo</button><button class="btn ghost sm" onclick="resetPass(byId(S.resellers,\''+r.id+'\'))">🔑</button><button class="btn ghost sm" onclick="toggleReseller(byId(S.resellers,\''+r.id+'\'))">'+(r.estado==='activo'?'Suspender':'Activar')+'</button></td></tr>';}).join('');
@@ -265,7 +294,7 @@ async function uploadApk(e){
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
 async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
