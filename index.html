@@ -210,7 +210,7 @@ function decoTable(list){const A=admin();if(!list.length)return '<div class="emp
       else if(d.estado==='autorizado')a='<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button><button class="btn red sm" onclick="decoSet(\''+d.id+'\',\'bloqueado\')">Bloquear</button>';
       else if(d.estado==='bloqueado')a='<button class="btn g sm" onclick="decoSet(\''+d.id+'\',\'autorizado\')">Reactivar</button>';
       a+='<button class="btn ghost sm" onclick="delDeco(\''+d.id+'\')">🗑</button>';
-    } else a=d.estado==='pendiente'?'<span class="chip p">Esperando</span>':'<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button>';
+    } else { if(d.estado==='pendiente')a='<button class="btn g sm" onclick="decoAuthorize(\''+d.id+'\')">✓ Desbloquear</button>'; else if(d.estado==='bloqueado')a='<span class="chip b">Bloqueado</span>'; else a='<button class="btn ghost sm" onclick="decoRepair(\''+d.id+'\')">🔧 Reparar</button>'; }
     return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+liveChip(d.vivo)+'</td><td>'+stChip(d.estado)+'</td><td class="act">'+a+'</td></tr>';}).join('');
   return '<table><tr><th>MAC / ID</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Estado en vivo</th><th>Autorización</th><th>Acciones</th></tr>'+rows+'</table>';}
 function resellerTable(){if(!S.resellers.length)return '<div class="empty">Aún no hay revendedores. Crea el primero.</div>';
