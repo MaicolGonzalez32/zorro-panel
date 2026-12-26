@@ -174,7 +174,7 @@ function render(){
   if(!S.token)return;const A=admin(),m=S.me;
   const pendRc=S.recargas.filter(r=>r.estado==='pendiente').length;
   let items=A?[['dashboard','▦ Dashboard'],['decos','📺 Decos'],['monitor','📡 Monitoreo'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['tienda','🛒 Tienda'],['access','🕑 Accesos']]
-             :[['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['wallet','💳 Mis créditos']];
+             :[['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['tienda','🛒 Mi Tienda'],['wallet','💳 Mis créditos']];
   document.getElementById('nav').innerHTML=items.map(([k,l])=>{const badge=l.includes('@')?'<span class="dot">'+l.split('@')[1]+'</span>':'';return '<a class="'+(S.view===k?'on':'')+'" onclick="go(\''+k+'\')">'+l.split('@')[0]+badge+'</a>';}).join('');
   document.getElementById('rolebadge').innerHTML=A?'<div class="badge owner">👑 Super Admin<br><span style="opacity:.8">'+esc(S.name)+'</span></div>':'<div class="badge rs">🏪 '+esc(m?m.nombre:'')+'<br><span style="opacity:.8">Créditos: '+credTxt(m)+'</span></div>';
   const decos=S.decos,c=document.getElementById('content');
@@ -195,7 +195,7 @@ function render(){
       '<div class="sec">Vouchers</div>'+voucherTable();
   } else if(S.view==='access'){ c.innerHTML=accessTable();
   } else if(S.view==='monitor'){ c.innerHTML=monitorTable(decos);
-  } else if(S.view==='tienda'){ c.innerHTML='<div class="bar"><button class="btn" onclick="appAdd()">+ Agregar app</button><span style="color:#8595b5;font-size:12px">Sube el APK a Supabase Storage y pega aquí su URL pública.</span></div>'+appsTable();
+  } else if(S.view==='tienda'){ c.innerHTML='<div class="bar"><button class="btn" onclick="pickApk()">⬆ Subir APK'+(A?' (global)':' a mi tienda')+'</button>'+(A?'<button class="btn ghost" onclick="appAdd()">+ Agregar por URL</button>':'')+'<span id="upst" style="color:#8595b5;font-size:12px"></span></div>'+appsTable();
   } else if(S.view==='wallet'){
     c.innerHTML='<div class="kpis">'+kpi(credTxt(m),'Mis créditos','#f5c542')+'</div>'+
       '<div class="bar"><button class="btn" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>'+
@@ -237,14 +237,35 @@ function monitorTable(list){if(!list.length)return '<div class="empty">Sin decos
     return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+(o?'<span class="chip a">🟢 En línea</span>':'<span class="chip b">⚫ Offline</span>')+'<br><span style="color:#7f93b3;font-size:11px">'+hace(d.ultimo_latido)+'</span></td><td>'+esc(tel(d,'ram_libre'))+' / '+esc(tel(d,'ram_total'))+'</td><td>'+esc(tel(d,'alm_libre'))+' libre</td><td>'+esc(tel(d,'temp_c'))+'</td><td>'+esc(tel(d,'modelo'))+'<br><span style="color:#7f93b3;font-size:11px">Android '+esc(tel(d,'android'))+'</span></td></tr>';}).join('');
   return '<div class="kpis">'+kpi(on,'En línea ahora','#4ade80')+kpi(list.length-on,'Offline','#94a3b8')+kpi(list.length,'Total decos','#22e3c6')+'</div>'+
     '<table><tr><th>MAC / ID</th><th>Conexión</th><th>RAM</th><th>Almacenamiento</th><th>Temp</th><th>Equipo</th></tr>'+rows+'</table>';}
-function appsTable(){if(!S.apps.length)return '<div class="empty">Sin apps en la tienda. Agrega la primera (Epic+, Xuper, launcher Tívo…).</div>';
-  const rows=S.apps.map(a=>'<tr><td><b>'+esc(a.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">'+esc(a.paquete||'')+'</span></td><td style="font-size:11px;color:#9fe6ff;max-width:260px;word-break:break-all">'+esc(a.url)+'</td><td>'+(a.activa?'<span class="chip a">Activa</span>':'<span class="chip b">Oculta</span>')+'</td><td class="act"><button class="btn ghost sm" onclick="appToggle(byId(S.apps,\''+a.id+'\'))">'+(a.activa?'Ocultar':'Mostrar')+'</button><button class="btn red sm" onclick="appDel(byId(S.apps,\''+a.id+'\'))">🗑</button></td></tr>').join('');
-  return '<table><tr><th>App</th><th>URL de descarga</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
-async function appAdd(){const nombre=prompt('Nombre de la app:');if(!nombre)return;const url=prompt('URL pública del APK (de Supabase Storage):');if(!url)return;const paquete=prompt('Nombre del paquete (opcional, ej. com.epic.tv):','')||'';const descripcion=prompt('Descripción (opcional):','')||'';act('zorro_app_add',{p_token:S.token,p_nombre:nombre,p_paquete:paquete,p_url:url,p_descripcion:descripcion},'App agregada ✓');}
+function appsTable(){if(!S.apps.length)return '<div class="empty">Sin apps aún. Sube la primera (Epic+, Xuper, launcher Tívo…).</div>';
+  const A=admin();
+  const rows=S.apps.map(a=>{const mia=A||a.propia;
+    const dl='<a class="btn ghost sm" href="'+esc(a.url)+'" target="_blank" rel="noopener">⬇ Bajar</a>';
+    const acc=mia?(dl+'<button class="btn ghost sm" onclick="appToggle(byId(S.apps,\''+a.id+'\'))">'+(a.activa?'Ocultar':'Mostrar')+'</button><button class="btn red sm" onclick="appDel(byId(S.apps,\''+a.id+'\'))">🗑</button>'):(dl+'<span class="chip b">solo lectura</span>');
+    const dueChip=a.reseller_id?(A?'<span class="chip inf">'+esc(a.dueno)+'</span>':'<span class="chip a">Mía</span>'):'<span class="chip gold">Global</span>';
+    return '<tr><td><b>'+esc(a.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">'+esc(a.paquete||'')+'</span></td><td>'+dueChip+'</td><td>'+(a.activa?'<span class="chip a">Activa</span>':'<span class="chip b">Oculta</span>')+'</td><td class="act">'+acc+'</td></tr>';}).join('');
+  return '<table><tr><th>App</th><th>Dueño</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+async function appAdd(){const nombre=prompt('Nombre de la app:');if(!nombre)return;const url=prompt('URL pública del APK:');if(!url)return;const paquete=prompt('Paquete (opcional, ej. com.epic.tv):','')||'';const descripcion=prompt('Descripción (opcional):','')||'';act('zorro_app_add',{p_token:S.token,p_nombre:nombre,p_paquete:paquete,p_url:url,p_descripcion:descripcion},'App agregada ✓');}
+function pickApk(){let i=document.getElementById('apkfile');if(!i){i=document.createElement('input');i.type='file';i.accept='.apk,application/vnd.android.package-archive';i.id='apkfile';i.style.display='none';i.addEventListener('change',uploadApk);document.body.appendChild(i);}i.value='';i.click();}
+async function uploadApk(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const st=document.getElementById('upst');const nombre=f.name.replace(/\.apk$/i,'');
+  if(st)st.textContent='Subiendo '+f.name+'…';
+  try{
+    const path=(S.role==='reseller'?('rev_'+S.token.slice(0,8)):'global')+'/'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const {error}=await sb.storage.from('apps').upload(path,f,{upsert:true,contentType:'application/vnd.android.package-archive'});
+    if(error){if(st)st.textContent='Error subiendo: '+error.message;return;}
+    const {data}=sb.storage.from('apps').getPublicUrl(path);
+    const url=data.publicUrl;
+    const paquete=prompt('Nombre del paquete (opcional, ej. com.epic.tv):','')||'';
+    await act('zorro_app_add',{p_token:S.token,p_nombre:nombre,p_paquete:paquete,p_url:url,p_descripcion:''},'✓ APK subida: '+nombre);
+    if(st)st.textContent='';
+  }catch(err){if(st)st.textContent='Error: '+err.message;}
+}
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
-async function appDel(a){if(confirm('¿Eliminar '+a.nombre+' de la tienda?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
+async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
