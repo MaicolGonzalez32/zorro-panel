@@ -308,6 +308,7 @@ function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=ad
   acts.push(ab('📟','Consola en vivo',"consola('"+id+"')"));
   acts.push(ab('👁','Ver pantalla',"verPantalla('"+id+"')"));
   acts.push(ab('📦','Apps instaladas',"verApps('"+id+"')"));
+  acts.push(ab('🔍','Diagnóstico de bloqueo',"diagnosticar('"+id+"')"));
   acts.push(ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()"));
   acts.push(ab('📲','Instalar app',"installOn('"+id+"')"));
   acts.push(ab('🛡️','Instalar Shizuku',"instalarShizuku('"+id+"')"));
@@ -326,6 +327,7 @@ function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=ad
 function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}document.getElementById('modal').innerHTML='';}
 let screenTimer=null;let consolaTimer=null;
 async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){alert('⚠️ '+emsg(error));return;}consola(id,true);}
+async function diagnosticar(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'diagnostico',p_payload:{}});if(error){alert('⚠️ '+emsg(error));return;}consola(id);}
 async function ponerLauncher(id){if(!confirm('¿Fijar el launcher de Zorro como pantalla de inicio del deco?\n\n(Puedes revertir con Desbloquear/Reparar eligiendo otro launcher.)'))return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'milauncher',p_payload:{}},'🏠 Fijando el launcher de Zorro… Mira el resultado en 📟 Consola / 📋 Logs.');}
 function consola(id,recienConectado){const d=S.decos.find(x=>x.id===id);if(!d)return;
   if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}
@@ -408,7 +410,7 @@ async function uploadApk(e){
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
 async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doAuthorize=doAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;window.conectarDeco=conectarDeco;window.consola=consola;window.ponerLauncher=ponerLauncher;window.filtrarDecos=filtrarDecos;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doAuthorize=doAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;window.conectarDeco=conectarDeco;window.consola=consola;window.ponerLauncher=ponerLauncher;window.filtrarDecos=filtrarDecos;window.diagnosticar=diagnosticar;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
