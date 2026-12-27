@@ -98,6 +98,13 @@ tbody tr:hover td,table tr:hover td{background:#0e1826}
   .tablewrap,table{display:block;overflow-x:auto;white-space:nowrap}
   .box{width:100%}
 }
+.form{display:flex;flex-direction:column;gap:13px;margin:16px 0 4px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:12px;color:#9fb0cc;font-weight:600}
+.fld input,.fld select{background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:12px 13px;color:#fff;font-size:14px;width:100%}
+.fld input:focus,.fld select:focus{outline:none;border-color:#ff9a3c}
+.fld.chk{flex-direction:row;align-items:center;gap:9px;font-size:14px;color:#cfe0ff;cursor:pointer}
+.fld.chk input{width:18px;height:18px;accent-color:#ff9a3c}
 </style></head>
 <body>
 <div class="gate" id="gate">
@@ -177,14 +184,25 @@ async function refresh(){await loadState();render();}
 async function act(fn,args,okMsg){const{data,error}=await rpc(fn,args);if(error){alert('⚠️ '+emsg(error));return false;}if(okMsg)alert(okMsg);await refresh();return data||true;}
 
 // ---- acciones admin ----
-async function addReseller(){
-  const nombre=prompt('Nombre del revendedor:');if(!nombre)return;
-  const usuario=prompt('Usuario (login):');if(!usuario)return;
-  const p=prompt('Contraseña:');if(!p)return;
-  const ilim=confirm('¿Créditos ILIMITADOS?\n\nAceptar = ilimitados\nCancelar = cantidad fija');
-  let creditos=0;if(!ilim)creditos=parseInt(prompt('Créditos iniciales:','0'))||0;
-  const nivel=(prompt('Nivel (bronce/plata/oro):','bronce')||'bronce').toLowerCase();
-  await act('zorro_add_reseller',{p_token:S.token,p_nombre:nombre,p_usuario:usuario,p_password:p,p_ilimitado:ilim,p_creditos:creditos,p_nivel:nivel},'Revendedor creado ✓\nUsuario: '+usuario+'\nCréditos: '+(ilim?'ilimitados':creditos));
+function formModal(titulo,sub,campos,onOk){
+  const body=campos.map(c=>{
+    if(c.type==='check')return '<label class="fld chk"><input type="checkbox" id="f_'+c.k+'" '+(c.val?'checked':'')+'>'+esc(c.label)+'</label>';
+    if(c.type==='select')return '<div class="fld"><span>'+esc(c.label)+'</span><select id="f_'+c.k+'">'+c.opts.map(o=>'<option'+(o===c.val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+    return '<div class="fld"><span>'+esc(c.label)+'</span><input id="f_'+c.k+'" type="'+(c.type||'text')+'" value="'+esc(c.val||'')+'" placeholder="'+esc(c.ph||'')+'"></div>';
+  }).join('');
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:460px"><div class="mch"><div><h3>'+esc(titulo)+'</h3>'+(sub?'<div style="color:#8595b5;font-size:12px;margin-top:4px">'+esc(sub)+'</div>':'')+'</div><button class="xclose" onclick="closeDeco()">✕</button></div><div class="form">'+body+'</div><button class="btn" style="width:100%;margin-top:6px" id="fok">Guardar</button></div></div>';
+  document.getElementById('fok').onclick=()=>{const g={};campos.forEach(c=>{const el=document.getElementById('f_'+c.k);g[c.k]=c.type==='check'?el.checked:el.value.trim();});onOk(g);};
+}
+function addReseller(){
+  formModal('Nuevo revendedor','Crea una cuenta de revendedor con su login.',[
+    {k:'nombre',label:'Nombre'},
+    {k:'usuario',label:'Usuario (login)'},
+    {k:'pass',label:'Contraseña',type:'password'},
+    {k:'ilim',label:'Créditos ilimitados (sin autorización)',type:'check',val:true},
+    {k:'creditos',label:'Créditos iniciales (si NO es ilimitado)',val:'0'},
+    {k:'nivel',label:'Nivel',type:'select',opts:['bronce','plata','oro'],val:'bronce'}
+  ],async g=>{if(!g.nombre||!g.usuario||!g.pass){alert('Completa nombre, usuario y contraseña.');return;}closeDeco();
+    await act('zorro_add_reseller',{p_token:S.token,p_nombre:g.nombre,p_usuario:g.usuario,p_password:g.pass,p_ilimitado:g.ilim,p_creditos:parseInt(g.creditos)||0,p_nivel:(g.nivel||'bronce').toLowerCase()},'✓ Revendedor creado · Usuario: '+g.usuario+' · '+(g.ilim?'ilimitado':(parseInt(g.creditos)||0)+' créditos'));});
 }
 async function addCredits(r){const v=prompt('Sumar créditos a '+r.nombre+' (actual '+(r.ilimitado?'∞':(r.creditos||0))+'):','10');if(v==null)return;const n=parseInt(v);if(isNaN(n))return;act('zorro_add_credits',{p_token:S.token,p_id:r.id,p_delta:n});}
 async function setCreditMode(r){const ilim=confirm('Créditos de '+r.nombre+':\n\nAceptar = ILIMITADOS\nCancelar = cantidad fija');let cred=0;if(!ilim){const v=prompt('Cantidad de créditos:',r.creditos||0);if(v==null)return;cred=parseInt(v);if(isNaN(cred))return;}act('zorro_set_credit_mode',{p_token:S.token,p_id:r.id,p_ilimitado:ilim,p_creditos:cred});}
@@ -216,7 +234,12 @@ async function desinstalar(id,paq){if(!paq)return;if(!confirm('¿Desinstalar '+p
 async function decoSet(id,estado){act('zorro_deco_set',{p_token:S.token,p_deco_id:id,p_estado:estado});}
 async function decoRepair(id){const d=S.decos.find(x=>x.id===id);act('zorro_deco_repair',{p_token:S.token,p_deco_id:id},'Orden "reparar" enviada a '+(d?d.mac:'')+'. Se ejecuta cuando el deco esté en línea. No cobra crédito.');}
 async function delDeco(id){const d=S.decos.find(x=>x.id===id);if(confirm('¿Eliminar '+(d?d.mac:'')+'?'))act('zorro_del_deco',{p_token:S.token,p_deco_id:id});}
-async function addDeco(){const mac=prompt('MAC / ID del deco:');if(!mac)return;const operador=prompt('Operador (Entel/Mundo/Fuse/Orión/WOM/DirecTV):','Entel')||'—';let reseller_id=null;if(S.role==='admin'){const rn=prompt('Revendedor (nombre, vacío=sin asignar):','');const r=S.resellers.find(x=>(x.nombre||'').toLowerCase()===(rn||'').toLowerCase());reseller_id=r?r.id:null;}act('zorro_add_deco',{p_token:S.token,p_mac:mac,p_operador:operador,p_reseller_id:reseller_id});}
+function addDeco(){const ops=['Orión','Entel','Mundo','Fuse','WOM','DirecTV'];const rs=['(sin asignar)'].concat(S.resellers.map(r=>r.nombre));
+  const campos=[{k:'mac',label:'MAC / ID del deco',ph:'ej. AA:BB:CC:DD:EE:FF'},{k:'operador',label:'Compañía',type:'select',opts:ops,val:'Entel'}];
+  if(S.role==='admin')campos.push({k:'rev',label:'Revendedor',type:'select',opts:rs,val:'(sin asignar)'});
+  formModal('Registrar deco','Agrega un deco manualmente al panel.',campos,async g=>{if(!g.mac){alert('Falta el ID/MAC del deco.');return;}
+    let rid=null;if(g.rev&&g.rev!=='(sin asignar)'){const r=S.resellers.find(x=>x.nombre===g.rev);rid=r?r.id:null;}closeDeco();
+    await act('zorro_add_deco',{p_token:S.token,p_mac:g.mac,p_operador:g.operador,p_reseller_id:rid},'✓ Deco registrado');});}
 
 // ---- revendedor ----
 async function pedirRecarga(){const monto=parseInt(prompt('¿Cuántos créditos pides?','20'))||0;const ref=prompt('Referencia de pago / comprobante (opcional, ej. N° transferencia):','')||'';act('zorro_pedir_recarga',{p_token:S.token,p_monto:monto,p_referencia:ref},'✓ Solicitud enviada al admin.');}
