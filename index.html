@@ -133,7 +133,7 @@ const SB_KEY='sb_publishable_IRHVhCrX3rMcInKQUs3JaA__bbacfZS';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=ts=>{if(!ts)return '—';const d=new Date(ts);return d.toLocaleDateString('es-CL')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});};
-const ERR={LOGIN:'Usuario o contraseña incorrectos',SUSPENDIDO:'Cuenta suspendida',AUTH:'Sesión expirada, vuelve a entrar',SIN_CREDITOS:'Sin créditos suficientes. Recarga primero.',USUARIO_EXISTE:'Ese usuario ya existe',VOUCHER_INVALIDO:'Voucher inválido o ya usado',FORBIDDEN:'No tienes permiso',YA_EXISTE:'Ya existe un administrador'};
+const ERR={LOGIN:'Usuario o contraseña incorrectos',SUSPENDIDO:'Cuenta suspendida',AUTH:'Sesión expirada, vuelve a entrar',SIN_CREDITOS:'Sin créditos suficientes. Recarga primero.',USUARIO_EXISTE:'Ese usuario ya existe',VOUCHER_INVALIDO:'Voucher inválido o ya usado',FORBIDDEN:'No tienes permiso',YA_EXISTE:'Ya existe un administrador',NO_AUTORIZADO:'Primero autoriza el deco (botón 🔗 Autorizar), después desbloquea.',SIN_COMPANIA:'No se seleccionó compañía.',TIPO_INVALIDO:'Acción no permitida',NO_EXISTE:'Ese deco ya no existe',DEVICE_AUTH:'El deco no está vinculado'};
 const emsg=e=>{const m=(e&&e.message)||'';for(const k in ERR)if(m.includes(k))return ERR[k];return m||'Error';};
 const S={token:null,setup:false,role:null,name:null,me:null,resellers:[],decos:[],recargas:[],vouchers:[],accesos:[],apps:[],view:'dashboard'};
 let timer=null;
@@ -195,7 +195,24 @@ async function approveRecharge(rc){const r=S.resellers.find(x=>x.id===rc.reselle
 async function rejectRecharge(rc){act('zorro_reject_recharge',{p_token:S.token,p_id:rc.id});}
 
 // ---- decos ----
-async function decoAuthorize(id){act('zorro_deco_authorize',{p_token:S.token,p_deco_id:id});}
+async function decoApprove(id){closeDeco();act('zorro_deco_approve',{p_token:S.token,p_deco_id:id},'🔗 Deco autorizado (vinculado). Ahora puedes desbloquearlo eligiendo la compañía.');}
+async function decoAuthorize(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  if(d.estado!=='autorizado'){alert('Primero toca 🔗 Autorizar deco. Después desbloquea.');return;}
+  const ops=[['Orión','Orión / Tívo / VTR'],['Entel','Entel'],['Mundo','Mundo'],['Fuse','Fuse / EvoFuse / SEI700'],['WOM','WOM'],['DirecTV','DirecTV']];
+  const btns=ops.map(o=>'<button class="actb go" style="justify-content:center" onclick="doDesbloquear(\''+id+'\',\''+o[0]+'\')">📡 '+esc(o[1])+'</button>').join('');
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>✅ Desbloquear '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Elige la compañía del deco. Se mandan los comandos de desbloqueo + cambio de launcher de esa compañía. El deco te reportará el resultado (o el error) en 📋 Ver logs.</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div class="acts">'+btns+'</div></div></div>';}
+async function doDesbloquear(id,op){closeDeco();act('zorro_deco_desbloquear',{p_token:S.token,p_deco_id:id,p_operador:op},'✅ Desbloqueo '+op+' enviado. El deco ejecuta los comandos al estar en línea. Revisa 📋 Ver logs para el resultado.');}
+async function instalarShizuku(id){closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar_shizuku',p_payload:{}},'🛡️ Orden de instalar Shizuku enviada. Si el deco no tiene permisos de shell aún, te lo dirá en los logs (necesita activarse una vez).');}
+async function verApps(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📦 Apps de '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Pidiendo la lista al deco…</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div id="appsbox"><div class="empty">Esperando respuesta del deco… (necesita estar en línea y con permisos de shell)</div></div></div></div>';
+  await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'listar',p_payload:{}});
+  let tries=0;const box=()=>document.getElementById('appsbox');
+  const tick=async()=>{tries++;const{data}=await rpc('zorro_deco_apps',{p_token:S.token,p_deco_id:id});const b=box();if(!b)return true;
+    if(data&&data.length){b.innerHTML='<table><tr><th>Aplicación</th><th></th></tr>'+data.map(p=>'<tr><td style="font-family:monospace;font-size:12px">'+esc(typeof p==='string'?p:(p.nombre||p.paquete||''))+'</td><td class="act"><button class="btn sm danger" onclick="desinstalar(\''+id+'\',\''+esc(typeof p==='string'?p:(p.paquete||''))+'\')">🗑 Desinstalar</button></td></tr>').join('')+'</table>';return true;}
+    if(tries>8){b.innerHTML='<div class="empty">El deco no respondió con la lista. Puede estar offline o sin permisos de shell (root/Shizuku).</div>';return true;}
+    return false;};
+  if(await tick())return;const iv=setInterval(async()=>{if(await tick())clearInterval(iv);},2000);}
+async function desinstalar(id,paq){if(!paq)return;if(!confirm('¿Desinstalar '+paq+' del deco?'))return;act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'desinstalar',p_payload:{paquete:paq}},'🗑 Orden de desinstalar '+paq+' enviada. Resultado en 📋 Ver logs.');}
 async function decoSet(id,estado){act('zorro_deco_set',{p_token:S.token,p_deco_id:id,p_estado:estado});}
 async function decoRepair(id){const d=S.decos.find(x=>x.id===id);act('zorro_deco_repair',{p_token:S.token,p_deco_id:id},'Orden "reparar" enviada a '+(d?d.mac:'')+'. Se ejecuta cuando el deco esté en línea. No cobra crédito.');}
 async function delDeco(id){const d=S.decos.find(x=>x.id===id);if(confirm('¿Eliminar '+(d?d.mac:'')+'?'))act('zorro_del_deco',{p_token:S.token,p_deco_id:id});}
@@ -255,12 +272,15 @@ function decoTable(list){const A=admin();if(!list.length)return '<div class="emp
 function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
 function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=admin();const o=online(d);const t=d.telemetria||{};
   const acts=[];
-  if(d.estado==='pendiente'||d.estado==='bloqueado')acts.push(ab('✅','Desbloquear',"decoAuthorize('"+id+"');closeDeco()",'go'));
+  if(d.estado!=='autorizado')acts.push(ab('🔗','Autorizar deco',"decoApprove('"+id+"')",'go'));
+  acts.push(ab('✅',d.estado==='autorizado'?'Desbloquear (elegir compañía)':'Desbloquear',"decoAuthorize('"+id+"')",'go'));
   acts.push(ab('👁','Ver pantalla',"verPantalla('"+id+"')"));
+  acts.push(ab('📦','Apps instaladas',"verApps('"+id+"')"));
   acts.push(ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()"));
   acts.push(ab('📲','Instalar app',"installOn('"+id+"')"));
+  acts.push(ab('🛡️','Instalar Shizuku',"instalarShizuku('"+id+"')"));
   acts.push(ab('🔄','Reiniciar deco',"rebootOn('"+id+"')"));
-  acts.push(ab('🧹','Borrar datos',"wipeOn('"+id+"')",'danger'));
+  acts.push(ab('🧹','Borrar datos app',"wipeOn('"+id+"')",'danger'));
   acts.push(ab('📋','Ver logs',"verLogs('"+id+"')"));
   acts.push(ab('✏️','Ponerle nombre',"renombrar('"+id+"')"));
   if(A){acts.push(ab('🚫','Bloquear',"decoSet('"+id+"','bloqueado');closeDeco()",'danger'));acts.push(ab('🗑','Eliminar deco',"delDeco('"+id+"');closeDeco()",'danger'));}
@@ -343,7 +363,7 @@ async function uploadApk(e){
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
 async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doAuthorize=doAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
