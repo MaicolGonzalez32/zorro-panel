@@ -272,8 +272,10 @@ function decoTable(list){const A=admin();if(!list.length)return '<div class="emp
 function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
 function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=admin();const o=online(d);const t=d.telemetria||{};
   const acts=[];
+  acts.push(ab('🔌','Conectar deco',"conectarDeco('"+id+"')",'go'));
   if(d.estado!=='autorizado')acts.push(ab('🔗','Autorizar deco',"decoApprove('"+id+"')",'go'));
   acts.push(ab('✅',d.estado==='autorizado'?'Desbloquear (elegir compañía)':'Desbloquear',"decoAuthorize('"+id+"')",'go'));
+  acts.push(ab('📟','Consola en vivo',"consola('"+id+"')"));
   acts.push(ab('👁','Ver pantalla',"verPantalla('"+id+"')"));
   acts.push(ab('📦','Apps instaladas',"verApps('"+id+"')"));
   acts.push(ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()"));
@@ -290,8 +292,15 @@ function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=ad
     '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+alerta+
     '<div class="sec" style="margin-bottom:0">Acciones</div><div class="acts">'+acts.join('')+'</div></div></div>';
 }
-function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}document.getElementById('modal').innerHTML='';}
-let screenTimer=null;
+function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}document.getElementById('modal').innerHTML='';}
+let screenTimer=null;let consolaTimer=null;
+async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){alert('⚠️ '+emsg(error));return;}consola(id,true);}
+function consola(id,recienConectado){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:720px"><div class="mch"><div><h3>📟 Consola · '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">'+(recienConectado?'🔌 Enviando conexión al deco… ':'')+'Lo que ejecuta el deco, en vivo</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div id="consolabox" style="background:#070b16;border:1px solid #1a2238;border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;max-height:400px;overflow:auto;color:#cbd5e1">Esperando actividad del deco… (necesita estar en línea)</div></div></div>';
+  const tick=async()=>{const{data}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const box=document.getElementById('consolabox');if(!box){if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}return;}
+    if(data&&data.length){box.innerHTML=data.map(l=>{const col=l.nivel==='error'?'#f87171':l.nivel==='warn'?'#f59e0b':'#4ade80';return '<div style="padding:4px 0;border-bottom:1px solid #141a2e"><span style="color:'+col+'">●</span> <span style="color:#5b6b8c">'+when(l.creado)+'</span>  '+esc(l.msg)+'</div>';}).join('');}};
+  tick();consolaTimer=setInterval(tick,2000);}
 function verPantalla(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
   rpc('zorro_deco_watch',{p_token:S.token,p_deco_id:id});
   const key=(k,t)=>'<button class="actb" style="justify-content:center;padding:12px" onclick="decoInput(\''+id+'\',\'key\',0,0,\''+k+'\')">'+t+'</button>';
@@ -363,7 +372,7 @@ async function uploadApk(e){
 async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
 async function appDel(a){if(confirm('¿Eliminar '+a.nombre+'?'))act('zorro_app_del',{p_token:S.token,p_id:a.id});}
 function byId(arr,id){return arr.find(x=>x.id===id);}
-window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doAuthorize=doAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;
+window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doAuthorize=doAuthorize;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;window.conectarDeco=conectarDeco;window.consola=consola;
 document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
 </script>
 </body></html>
