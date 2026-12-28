@@ -105,6 +105,12 @@ tbody tr:hover td,table tr:hover td{background:#0e1826}
 .fld input:focus,.fld select:focus{outline:none;border-color:#ff9a3c}
 .fld.chk{flex-direction:row;align-items:center;gap:9px;font-size:14px;color:#cfe0ff;cursor:pointer}
 .fld.chk input{width:18px;height:18px;accent-color:#ff9a3c}
+#toasts{position:fixed;top:16px;right:16px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{background:linear-gradient(160deg,#101a2c,#0a1018);border:1px solid #27385a;border-left:4px solid #22c55e;border-radius:12px;padding:12px 15px;color:#e8f0ff;font-size:13px;line-height:1.45;white-space:pre-line;box-shadow:0 12px 34px rgba(0,0,0,.45);opacity:0;transform:translateX(24px);transition:opacity .28s ease,transform .28s ease;cursor:pointer}
+.toast.show{opacity:1;transform:none}
+.toast.err{border-left-color:#f87171}
+.toast.warn{border-left-color:#f59e0b}
+@media(max-width:760px){#toasts{top:auto;bottom:16px;left:12px;right:12px;max-width:none}.toast{transform:translateY(24px)}.toast.show{transform:none}}
 </style></head>
 <body>
 <div class="gate" id="gate">
@@ -133,6 +139,7 @@ tbody tr:hover td,table tr:hover td{background:#0e1826}
   </div>
 </div>
 <div id="modal"></div>
+<div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL='https://xednowvuyugnjzgbdnog.supabase.co';
@@ -145,7 +152,9 @@ const emsg=e=>{const m=(e&&e.message)||'';for(const k in ERR)if(m.includes(k))re
 const S={token:null,setup:false,role:null,name:null,me:null,resellers:[],decos:[],recargas:[],vouchers:[],accesos:[],apps:[],view:'dashboard'};
 let timer=null;
 
+function toast(msg){msg=String(msg==null?'':msg);const t=document.createElement('div');const err=/⚠️|❌|[Ee]rror|incorrect|inválid|inval|No tienes|expir|SIN_|FORBIDDEN|offline/.test(msg);const warn=/⚠|Primero|revisa|necesita/i.test(msg)&&!err;t.className='toast'+(err?' err':warn?' warn':'');t.textContent=msg;t.onclick=()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);};document.getElementById('toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{if(t.parentNode){t.classList.remove('show');setTimeout(()=>t.remove(),300);}},5000);}
 async function rpc(fn,args){return await sb.rpc(fn,args||{});}
+function infoModal(titulo,lineas,sub){const body=lineas.map(l=>'<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #141f30"><span style="color:#8595b5;font-size:13px">'+esc(l[0])+'</span><b class="mono" style="color:#e8f0ff;font-size:15px">'+esc(l[1])+'</b></div>').join('');document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:400px"><div class="mch"><div><h3>'+esc(titulo)+'</h3>'+(sub?'<div style="color:#8595b5;font-size:12px;margin-top:4px">'+esc(sub)+'</div>':'')+'</div><button class="xclose" onclick="closeDeco()">✕</button></div><div style="margin:12px 0 2px">'+body+'</div><button class="btn" style="width:100%;margin-top:16px" onclick="closeDeco()">Listo</button></div></div>';}
 function setConn(ok,msg){const c=document.getElementById('conn');if(!c)return;c.className='conn'+(ok?'':' off');c.textContent=ok?'● conectado · seguro':'● sin conexión'+(msg?' — '+msg.slice(0,30):'');}
 
 async function loadState(){
@@ -181,7 +190,7 @@ async function gateSubmit(){
 function enterApp(){document.getElementById('gate').classList.add('hide');document.getElementById('app').classList.remove('hide');S.view='dashboard';render();if(timer)clearInterval(timer);timer=setInterval(async()=>{if(S.token){await loadState();render();}},8000);}
 async function logout(){if(S.token){try{await rpc('zorro_logout',{p_token:S.token});}catch(e){}}sessionStorage.removeItem('zorro_token');S.token=null;if(timer)clearInterval(timer);document.getElementById('gp').value='';S.setup=false;showGate();}
 async function refresh(){await loadState();render();}
-async function act(fn,args,okMsg){const{data,error}=await rpc(fn,args);if(error){alert('⚠️ '+emsg(error));return false;}if(okMsg)alert(okMsg);await refresh();return data||true;}
+async function act(fn,args,okMsg){const{data,error}=await rpc(fn,args);if(error){toast('⚠️ '+emsg(error));return false;}if(okMsg)toast(okMsg);await refresh();return data||true;}
 
 // ---- acciones admin ----
 function formModal(titulo,sub,campos,onOk){
@@ -201,21 +210,21 @@ function addReseller(){
     {k:'ilim',label:'Créditos ilimitados (sin autorización)',type:'check',val:true},
     {k:'creditos',label:'Créditos iniciales (si NO es ilimitado)',val:'0'},
     {k:'nivel',label:'Nivel',type:'select',opts:['bronce','plata','oro'],val:'bronce'}
-  ],async g=>{if(!g.nombre||!g.usuario||!g.pass){alert('Completa nombre, usuario y contraseña.');return;}closeDeco();
+  ],async g=>{if(!g.nombre||!g.usuario||!g.pass){toast('Completa nombre, usuario y contraseña.');return;}closeDeco();
     await act('zorro_add_reseller',{p_token:S.token,p_nombre:g.nombre,p_usuario:g.usuario,p_password:g.pass,p_ilimitado:g.ilim,p_creditos:parseInt(g.creditos)||0,p_nivel:(g.nivel||'bronce').toLowerCase()},'✓ Revendedor creado · Usuario: '+g.usuario+' · '+(g.ilim?'ilimitado':(parseInt(g.creditos)||0)+' créditos'));});
 }
 async function addCredits(r){const v=prompt('Sumar créditos a '+r.nombre+' (actual '+(r.ilimitado?'∞':(r.creditos||0))+'):','10');if(v==null)return;const n=parseInt(v);if(isNaN(n))return;act('zorro_add_credits',{p_token:S.token,p_id:r.id,p_delta:n});}
 async function setCreditMode(r){const ilim=confirm('Créditos de '+r.nombre+':\n\nAceptar = ILIMITADOS\nCancelar = cantidad fija');let cred=0;if(!ilim){const v=prompt('Cantidad de créditos:',r.creditos||0);if(v==null)return;cred=parseInt(v);if(isNaN(cred))return;}act('zorro_set_credit_mode',{p_token:S.token,p_id:r.id,p_ilimitado:ilim,p_creditos:cred});}
 async function toggleReseller(r){act('zorro_toggle_reseller',{p_token:S.token,p_id:r.id});}
 async function resetPass(r){const p=prompt('Nueva contraseña para '+r.nombre+':');if(!p)return;act('zorro_reset_pass',{p_token:S.token,p_id:r.id,p_password:p},'Contraseña actualizada ✓');}
-async function genVoucher(){const c=parseInt(prompt('¿Cuántos créditos tendrá el voucher?','10'));if(!c)return;const d=await act('zorro_gen_voucher',{p_token:S.token,p_creditos:c});if(d&&d.codigo)alert('Voucher creado ✓\nCódigo: '+d.codigo+'\nCréditos: '+c);}
+async function genVoucher(){const c=parseInt(prompt('¿Cuántos créditos tendrá el voucher?','10'));if(!c)return;const d=await act('zorro_gen_voucher',{p_token:S.token,p_creditos:c});if(d&&d.codigo)infoModal('🎟️ Voucher creado',[['Código',d.codigo],['Créditos',c]],'Comparte este código con el revendedor para que lo canjee.');}
 async function approveRecharge(rc){const r=S.resellers.find(x=>x.id===rc.reseller_id);const v=prompt('Créditos a acreditar a '+(r?r.nombre:'revendedor')+':',rc.monto||10);if(v==null)return;const n=parseInt(v);if(isNaN(n))return;act('zorro_approve_recharge',{p_token:S.token,p_id:rc.id,p_creditos:n},'✓ Créditos acreditados');}
 async function rejectRecharge(rc){act('zorro_reject_recharge',{p_token:S.token,p_id:rc.id});}
 
 // ---- decos ----
 async function decoApprove(id){closeDeco();act('zorro_deco_approve',{p_token:S.token,p_deco_id:id},'🔗 Deco autorizado (vinculado). Ahora puedes desbloquearlo eligiendo la compañía.');}
 async function decoAuthorize(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
-  if(d.estado!=='autorizado'){alert('Primero toca 🔗 Autorizar deco. Después desbloquea.');return;}
+  if(d.estado!=='autorizado'){toast('Primero toca 🔗 Autorizar deco. Después desbloquea.');return;}
   const ops=[['Orión','Orión / Tívo / VTR'],['Entel','Entel'],['Mundo','Mundo'],['Fuse','Fuse / EvoFuse / SEI700'],['WOM','WOM'],['DirecTV','DirecTV']];
   const btns=ops.map(o=>'<button class="actb go" style="justify-content:center" onclick="doDesbloquear(\''+id+'\',\''+o[0]+'\')">📡 '+esc(o[1])+'</button>').join('');
   document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>✅ Desbloquear '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Elige la compañía del deco. Se mandan los comandos de desbloqueo + cambio de launcher de esa compañía. El deco te reportará el resultado (o el error) en 📋 Ver logs.</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div class="acts">'+btns+'</div></div></div>';}
@@ -237,13 +246,13 @@ async function delDeco(id){const d=S.decos.find(x=>x.id===id);if(confirm('¿Elim
 function addDeco(){const ops=['Orión','Entel','Mundo','Fuse','WOM','DirecTV'];const rs=['(sin asignar)'].concat(S.resellers.map(r=>r.nombre));
   const campos=[{k:'mac',label:'MAC / ID del deco',ph:'ej. AA:BB:CC:DD:EE:FF'},{k:'operador',label:'Compañía',type:'select',opts:ops,val:'Entel'}];
   if(S.role==='admin')campos.push({k:'rev',label:'Revendedor',type:'select',opts:rs,val:'(sin asignar)'});
-  formModal('Registrar deco','Agrega un deco manualmente al panel.',campos,async g=>{if(!g.mac){alert('Falta el ID/MAC del deco.');return;}
+  formModal('Registrar deco','Agrega un deco manualmente al panel.',campos,async g=>{if(!g.mac){toast('Falta el ID/MAC del deco.');return;}
     let rid=null;if(g.rev&&g.rev!=='(sin asignar)'){const r=S.resellers.find(x=>x.nombre===g.rev);rid=r?r.id:null;}closeDeco();
     await act('zorro_add_deco',{p_token:S.token,p_mac:g.mac,p_operador:g.operador,p_reseller_id:rid},'✓ Deco registrado');});}
 
 // ---- revendedor ----
 async function pedirRecarga(){const monto=parseInt(prompt('¿Cuántos créditos pides?','20'))||0;const ref=prompt('Referencia de pago / comprobante (opcional, ej. N° transferencia):','')||'';act('zorro_pedir_recarga',{p_token:S.token,p_monto:monto,p_referencia:ref},'✓ Solicitud enviada al admin.');}
-async function canjearVoucher(){const codigo=(prompt('Código del voucher (ZV-...):')||'').trim();if(!codigo)return;const d=await act('zorro_canjear_voucher',{p_token:S.token,p_codigo:codigo});if(d&&d.creditos)alert('✓ +'+d.creditos+' créditos canjeados.');}
+async function canjearVoucher(){const codigo=(prompt('Código del voucher (ZV-...):')||'').trim();if(!codigo)return;const d=await act('zorro_canjear_voucher',{p_token:S.token,p_codigo:codigo});if(d&&d.creditos)toast('✓ +'+d.creditos+' créditos canjeados.');}
 
 // ---- render ----
 const admin=()=>S.role==='admin';
@@ -328,8 +337,8 @@ function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=ad
 }
 function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}document.getElementById('modal').innerHTML='';}
 let screenTimer=null;let consolaTimer=null;
-async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){alert('⚠️ '+emsg(error));return;}consola(id,true);}
-async function diagnosticar(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'diagnostico',p_payload:{}});if(error){alert('⚠️ '+emsg(error));return;}consola(id);}
+async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){toast('⚠️ '+emsg(error));return;}consola(id,true);}
+async function diagnosticar(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'diagnostico',p_payload:{}});if(error){toast('⚠️ '+emsg(error));return;}consola(id);}
 async function ponerLauncher(id){if(!confirm('¿Fijar el launcher de Zorro como pantalla de inicio del deco?\n\n(Puedes revertir con Desbloquear/Reparar eligiendo otro launcher.)'))return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'milauncher',p_payload:{}},'🏠 Fijando el launcher de Zorro… Mira el resultado en 📟 Consola / 📋 Logs.');}
 function consola(id,recienConectado){const d=S.decos.find(x=>x.id===id);if(!d)return;
   if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}
@@ -353,7 +362,7 @@ async function renombrar(id){const d=S.decos.find(x=>x.id===id);const n=prompt('
 async function verLogs(id){const{data,error}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const d=S.decos.find(x=>x.id===id);const rows=(error||!data||!data.length)?'<div class="empty">Sin logs todavía.</div>':'<table><tr><th>Nivel</th><th>Mensaje</th><th>Cuándo</th></tr>'+data.map(l=>'<tr><td>'+(l.nivel==='error'?'<span class="chip r">error</span>':l.nivel==='warn'?'<span class="chip p">warn</span>':'<span class="chip a">info</span>')+'</td><td style="white-space:normal;max-width:360px">'+esc(l.msg)+'</td><td>'+when(l.creado)+'</td></tr>').join('')+'</table>';
   document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📋 Logs · '+esc(d&&(d.alias||d.mac))+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Errores y eventos del deco</div></div><button class="xclose" onclick="openDeco(\''+id+'\')">✕</button></div>'+rows+'</div></div>';
 }
-async function installOn(id){if(!S.apps||!S.apps.length){alert('Primero agrega apps en la Tienda.');return;}const names=S.apps.map((a,i)=>(i+1)+') '+a.nombre).join('\n');const n=parseInt(prompt('¿Cuál app instalar?\n\n'+names));if(!n||n<1||n>S.apps.length)return;const a=S.apps[n-1];closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar',p_payload:{url:a.url,paquete:a.paquete||''}},'📲 Instalando '+a.nombre+' en el deco…');}
+async function installOn(id){if(!S.apps||!S.apps.length){toast('Primero agrega apps en la Tienda.');return;}const names=S.apps.map((a,i)=>(i+1)+') '+a.nombre).join('\n');const n=parseInt(prompt('¿Cuál app instalar?\n\n'+names));if(!n||n<1||n>S.apps.length)return;const a=S.apps[n-1];closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar',p_payload:{url:a.url,paquete:a.paquete||''}},'📲 Instalando '+a.nombre+' en el deco…');}
 async function wipeOn(id){const paq=prompt('¿Qué borrar? Vacío = launcher del operador, o escribe el paquete (ej. com.entel.launcher):','');if(paq===null)return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'limpiar',p_payload:{paquete:paq}},'🧹 Orden de borrar datos enviada.');}
 async function rebootOn(id){if(!confirm('¿Reiniciar el deco?'))return;closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'reiniciar',p_payload:{}},'🔄 Reiniciando deco…');}
 function resellerTable(){if(!S.resellers.length)return '<div class="empty">Aún no hay revendedores. Crea el primero.</div>';
