@@ -300,13 +300,14 @@ function render(){
       '<div class="sec">Vouchers</div>'+voucherTable();
   } else if(S.view==='access'){ c.innerHTML=accessTable();
   } else if(S.view==='monitor'){ c.innerHTML=monitorTable(decos);
-  } else if(S.view==='tienda'){ c.innerHTML='<div class="bar"><button class="btn" onclick="pickApk()">⬆ Subir APK'+(A?' (global)':' a mi tienda')+'</button>'+(A?'<button class="btn ghost" onclick="appAdd()">+ Agregar por URL</button>':'')+'<span id="upst" style="color:#8595b5;font-size:12px"></span></div>'+appsTable();
+  } else if(S.view==='tienda'){ c.innerHTML=(A?decoApkCard():'')+'<div class="bar"><button class="btn" onclick="pickApk()">⬆ Subir APK'+(A?' (global)':' a mi tienda')+'</button>'+(A?'<button class="btn ghost" onclick="appAdd()">+ Agregar por URL</button>':'')+'<span id="upst" style="color:#8595b5;font-size:12px"></span></div>'+appsTable();
   } else if(S.view==='wallet'){
     c.innerHTML='<div class="kpis">'+kpi(credTxt(m),'Mis créditos','#f5c542')+'</div>'+
       '<div class="bar"><button class="btn" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>'+
       '<div class="sec">Mis solicitudes</div>'+rechargeTable(S.recargas);
   }
 }
+function decoApkCard(){return '<div style="background:#0d1526;border:1px solid #1b2740;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="color:#f5c542;font-weight:700">\ud83d\udcf1 APK del comunicador (ZorroDeco)</div><div style="color:#8595b5;font-size:12px;margin-top:2px">\u00daltima actualizaci\u00f3n: 28/12/2026</div></div><a class="btn" href="https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk" target="_blank" rel="noopener" style="text-decoration:none">\u2b07 Descargar APK</a></div>';}
 function kpi(n,l,col){return '<div class="kpi"><div class="n" style="color:'+col+'">'+n+'</div><div class="l">'+l+'</div></div>';}
 function go(v){S.view=v;render();}
 function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos. Registra el primero.</div>';
