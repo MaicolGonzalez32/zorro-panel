@@ -142,6 +142,17 @@ create table if not exists logs (
 );
 create index if not exists logs_deco_idx on logs(deco_id, creado desc);
 
+create table if not exists app_version (
+  id          int primary key default 1,
+  codigo      int not null default 1,   -- versionCode del APK
+  nombre      text,                      -- nombre visible (ej: 1.1)
+  url         text,                      -- URL del APK a instalar
+  notas       text,                      -- novedades
+  actualizado timestamptz default now(),
+  constraint app_version_una check (id=1)
+);
+insert into app_version(id,codigo,nombre) values(1,1,'1.0') on conflict (id) do nothing;
+
 
 -- =====================================================================
 -- 3. RLS: activar en todas las tablas y quitar acceso directo
@@ -158,9 +169,10 @@ alter table accesos   enable row level security;
 alter table sesiones  enable row level security;
 alter table apps      enable row level security;
 alter table logs      enable row level security;
+alter table app_version enable row level security;
 
 revoke all on admins, resellers, decos, ordenes, vouchers, recargas,
-  accesos, sesiones, apps, logs from anon, authenticated;
+  accesos, sesiones, apps, logs, app_version from anon, authenticated;
 
 
 -- =====================================================================
@@ -710,6 +722,29 @@ end;$$;
 
 
 -- =====================================================================
+-- 11b. VERSIÓN DEL APK (autoactualización del comunicador)
+-- =====================================================================
+
+-- Pública: el deco (y el panel) consultan la última versión publicada.
+create or replace function zorro_app_version()
+returns json language sql security definer set search_path=public,extensions,pg_temp as $$
+  select json_build_object('codigo',codigo,'nombre',nombre,'url',url,'notas',notas,'actualizado',actualizado)
+  from app_version where id=1;
+$$;
+
+-- Admin: publica una nueva versión (dispara la autoactualización en los decos).
+create or replace function zorro_set_app_version(p_token text,p_codigo int,p_nombre text,p_url text,p_notas text)
+returns json language plpgsql security definer set search_path=public,extensions,pg_temp as $$
+declare s sesiones;
+begin s:=_zorro_auth(p_token); if s.rol<>'admin' then raise exception 'FORBIDDEN'; end if;
+  update app_version set codigo=p_codigo, nombre=coalesce(p_nombre,nombre), url=coalesce(p_url,url),
+    notas=p_notas, actualizado=now() where id=1;
+  if not found then insert into app_version(id,codigo,nombre,url,notas) values(1,p_codigo,p_nombre,p_url,p_notas); end if;
+  return json_build_object('ok',true);
+end;$$;
+
+
+-- =====================================================================
 -- 12. PERMISOS: la llave pública (anon/authenticated) solo puede ejecutar
 --     estas funciones. NOTA: zorro_bootstrap_admin NO está aquí a
 --     propósito — se mantiene fuera del alcance de la llave pública para
@@ -750,7 +785,9 @@ grant execute on function
   zorro_app_toggle(text,uuid),
   zorro_app_del(text,uuid),
   zorro_apps(),
-  zorro_apps(text)
+  zorro_apps(text),
+  zorro_app_version(),
+  zorro_set_app_version(text,int,text,text,text)
 to anon, authenticated;
 
 -- Deco / APK
