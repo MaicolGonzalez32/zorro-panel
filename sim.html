@@ -118,7 +118,7 @@ async function ciclo(d){
     const watch=r&&r.watch; const ords=(r&&r.ordenes)||[];
     for(const o of ords){ log('→ llegó orden <span class="k">'+o.tipo+'</span>','lc'); await ejecutar(d,o); }
     if(watch){ await rpc('zorro_deco_screen',{p_device_token:d.token,p_img:pngFake(d.mac)}); log('🖥 pantalla subida (watch activo)','lg'); }
-    else { await rpc('zorro_deco_heartbeat',{p_device_token:d.token,p_telemetria:{modelo:'Simulador Zorro',ram_libre:'1.5GB',ram_total:'2GB',almacenamiento:'8GB',android:'11',encendido:'simulado'}}); }
+    else { await rpc('zorro_deco_heartbeat',{p_device_token:d.token,p_telemetria:{modelo:'Simulador Zorro',ram_libre:'1.5GB',ram_total:'2GB',almacenamiento:'8GB',android:'11',encendido:'simulado',canal:canalOn()}}); }
     $('estado').textContent='En línea · simulando '+decos.length+' deco(s)';
     $('conpill').className='pill on';$('conpill').textContent=canalOn()?'canal conectado':'en línea (sin canal)';
   }catch(e){ log('<span class="lw">error ciclo: '+e.message+'</span>','lw'); }
