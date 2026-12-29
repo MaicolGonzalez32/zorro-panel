@@ -376,20 +376,26 @@ async function seguirOrden(id,tipo,titulo,opts){opts=opts||{};const d=S.decos.fi
     '<div id="ordest" style="font-size:14px;font-weight:700;padding:12px 14px;border-radius:12px;background:#0e1726;border:1px solid #243a57;margin:4px 0 12px">⏳ Enviando la orden al deco…</div>'+
     '<div id="ordlog" style="background:#070b16;border:1px solid #1a2238;border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;max-height:300px;overflow:auto;color:#cbd5e1">esperando…</div></div></div>';
   const est=()=>document.getElementById('ordest');const lg=()=>document.getElementById('ordlog');
-  const pintarLogs=(logs)=>{const b=lg();if(!b||!logs)return;const recientes=logs.filter(l=>new Date(l.creado).getTime()>=t0-4000).reverse();if(recientes.length)b.innerHTML=recientes.map(l=>{const c=l.nivel==='error'?'#f87171':l.nivel==='warn'?'#f59e0b':'#4ade80';return '<div style="padding:3px 0"><span style="color:'+c+'">●</span> <span style="color:#5b6b8c">'+when(l.creado)+'</span>  '+esc(l.msg)+'</div>';}).join('');};
+  const pintarLogs=(logs)=>{const b=lg();if(!b||!logs||!logs.length)return;const recientes=logs.slice(0,14).reverse();b.innerHTML=recientes.map(l=>{const c=l.nivel==='error'?'#f87171':l.nivel==='warn'?'#f59e0b':'#4ade80';return '<div style="padding:3px 0"><span style="color:'+c+'">●</span> <span style="color:#5b6b8c">'+when(l.creado)+'</span>  '+esc(l.msg)+'</div>';}).join('');};
   const terminarOk=(msg)=>{if(ordenTimer){clearInterval(ordenTimer);ordenTimer=null;}const e=est();if(e){e.style.background='#0c2016';e.style.borderColor='#22c55e';e.style.color='#4ade80';e.textContent='✅ '+msg;}
     if(opts.autoclose){let n=opts.autoclose;const e2=est();cierreTimer=setInterval(()=>{n--;if(e2)e2.textContent='✅ '+msg+' — cerrando en '+n+'…';if(n<=0){clearInterval(cierreTimer);cierreTimer=null;closeDeco();}},1000);}};
   const terminarErr=(msg)=>{if(ordenTimer){clearInterval(ordenTimer);ordenTimer=null;}const e=est();if(e){e.style.background='#241206';e.style.borderColor='#e2560f';e.style.color='#fca5a5';e.textContent='❌ '+msg;}};
-  const tick=async()=>{const{data,error}=await rpc('zorro_deco_historial',{p_token:S.token,p_deco_id:id});if(error||!data){return;}
+  let ultEstado='';
+  const tick=async()=>{const{data,error}=await rpc('zorro_deco_historial',{p_token:S.token,p_deco_id:id});
+    if(error||!data){const e=est();if(e)e.textContent='⏳ Conectando con el panel…';if(Date.now()-t0>limite)terminarErr('No pude leer el estado del deco.');return;}
     pintarLogs(data.logs||[]);
-    const mia=(data.ordenes||[]).filter(o=>o.tipo===tipo&&new Date(o.creado).getTime()>=t0-3000).sort((a,b)=>new Date(b.creado)-new Date(a.creado))[0];
+    // la más reciente de este tipo (no filtro por hora: la base guarda en UTC)
+    const mia=(data.ordenes||[]).filter(o=>o.tipo===tipo).sort((a,b)=>new Date(b.creado)-new Date(a.creado))[0];
     const e=est();
-    if(mia){
+    if(mia){ultEstado=mia.estado;
       if(mia.estado==='hecha'||mia.ejecutado){terminarOk(opts.okText||(mia.resultado||'Listo').toString());return;}
       if(mia.estado==='fallida'||mia.estado==='error'){terminarErr((mia.resultado||'El deco reportó un error').toString());return;}
-      if(e)e.textContent=mia.enviada_at?'📤 El deco tomó la orden, ejecutando…':'⏳ Esperando que el deco tome la orden…';
+      if(e)e.textContent=(mia.estado==='enviada'||mia.enviada_at)?'📤 El deco tomó la orden, ejecutando…':'⏳ Esperando que el deco tome la orden…';
     }
-    if(Date.now()-t0>limite){terminarErr('El deco no respondió. Revisa que esté en línea y con el canal (5555) abierto.');}
+    if(Date.now()-t0>limite){
+      if(ultEstado==='enviada')terminarErr('El deco tomó la orden pero no respondió — el canal (ADB) no está conectando en ese equipo, o se colgó. Revisa que el ADB/5555 esté abierto; en 📟 Consola puedes ver el detalle.');
+      else terminarErr('El deco no tomó la orden. ¿Está en línea? (sin señal reciente)');
+    }
   };
   tick();ordenTimer=setInterval(tick,1500);}
 async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){toast('⚠️ '+emsg(error));return;}seguirOrden(id,'conectar','🔌 Conectar deco',{autoclose:10,okText:'Conexión exitosa'});}
