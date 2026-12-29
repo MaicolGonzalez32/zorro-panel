@@ -236,7 +236,7 @@ async function verApps(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
   await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'listar',p_payload:{}});
   let tries=0;const box=()=>document.getElementById('appsbox');
   const tick=async()=>{tries++;const{data}=await rpc('zorro_deco_apps',{p_token:S.token,p_deco_id:id});const b=box();if(!b)return true;
-    if(data&&data.length){b.innerHTML='<table><tr><th>Aplicación</th><th></th></tr>'+data.map(p=>'<tr><td style="font-family:monospace;font-size:12px">'+esc(typeof p==='string'?p:(p.nombre||p.paquete||''))+'</td><td class="act"><button class="btn sm danger" onclick="desinstalar(\''+id+'\',\''+esc(typeof p==='string'?p:(p.paquete||''))+'\')">🗑 Desinstalar</button></td></tr>').join('')+'</table>';return true;}
+    if(data&&data.length){b.innerHTML='<table><tr><th>Aplicación</th><th></th></tr>'+data.map(p=>{var nom=typeof p==='string'?'':(p.nombre||'');var paq=typeof p==='string'?p:(p.paquete||'');var cell=nom?'<b>'+esc(nom)+'</b><br><span style="color:#7f93b3;font-size:11px;font-family:monospace">'+esc(paq)+'</span>':'<span style="font-family:monospace;font-size:12px">'+esc(paq)+'</span>';return '<tr><td>'+cell+'</td><td class="act"><button class="btn sm danger" onclick="desinstalar(\''+id+'\',\''+esc(paq)+'\')">🗑 Desinstalar</button></td></tr>';}).join('')+'</table>';return true;}
     if(tries>20){b.innerHTML='<div class="empty">El deco no respondió con la lista. Puede estar offline o sin permisos de shell (root/Shizuku).</div>';return true;}
     return false;};
   if(await tick())return;const iv=setInterval(async()=>{if(await tick())clearInterval(iv);},2000);}
