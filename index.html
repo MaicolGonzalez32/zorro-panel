@@ -272,11 +272,11 @@ function render(){
   if(!S.token)return;const A=admin(),m=S.me;
   const pendRc=S.recargas.filter(r=>r.estado==='pendiente').length;
   let items=A?[['__s','Operación'],['dashboard','▦ Dashboard'],['decos','📺 Decos'],['monitor','📡 Monitoreo'],['autorizados','✅ Autorizados'],['__s','Negocio'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['tienda','🛒 Tienda'],['__s','Sistema'],['access','🕑 Accesos']]
-             :[['__s','Operación'],['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['__s','Negocio'],['tienda','🛒 Mi Tienda'],['wallet','💳 Mis créditos']];
+             :[['__s','Operación'],['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['__s','Negocio'],['tienda','🛒 Mi Tienda'],['wallet','💳 Mis créditos'],['__s','Ayuda'],['guia','📖 Guía']];
   document.getElementById('nav').innerHTML=items.map(([k,l])=>{if(k==='__s')return '<div class="navsec">'+esc(l)+'</div>';const badge=l.includes('@')?'<span class="dot">'+l.split('@')[1]+'</span>':'';return '<a class="'+(S.view===k?'on':'')+'" onclick="go(\''+k+'\')">'+l.split('@')[0]+badge+'</a>';}).join('');
   document.getElementById('rolebadge').innerHTML=A?'<div class="badge owner">👑 Super Admin<br><span style="opacity:.8">'+esc(S.name)+'</span></div>':'<div class="badge rs">🏪 '+esc(m?m.nombre:'')+'<br><span style="opacity:.8">Créditos: '+credTxt(m)+'</span></div>';
   const decos=S.decos,c=document.getElementById('content');
-  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],monitor:['Monitoreo','Estado y salud de cada deco'],autorizados:['Decos autorizados','Todos los activos, ordenados por nombre'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],tienda:['Tienda','Apps que instalan los decos'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo']};
+  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],monitor:['Monitoreo','Estado y salud de cada deco'],autorizados:['Decos autorizados','Todos los activos, ordenados por nombre'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],tienda:['Tienda','Apps que instalan los decos'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo'],guia:['Guía','Cómo dejar un deco andando, paso a paso']};
   document.getElementById('ttl').textContent=T[S.view][0];document.getElementById('tsub').textContent=T[S.view][1];
   if(S.view==='dashboard'){
     const auth=decos.filter(d=>d.estado==='autorizado').length,pend=decos.filter(d=>d.estado==='pendiente').length;
@@ -284,7 +284,8 @@ function render(){
     const APK='https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk';
     const dlcard=apkQrCard();
     const accR=A?'':'<div class="bar" style="margin-bottom:18px"><button class="btn" onclick="addDeco()">+ Registrar deco</button><button class="btn ghost" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>';
-    c.innerHTML=dlcard+'<div class="kpis">'+kpi(auth,'Decos autorizados','#4ade80')+kpi(pend,'Pendientes','#f59e0b')+kpi(caidos.length,'🔴 Caídos','#f87171')+(A?kpi(S.resellers.length,'Revendedores','#22e3c6'):kpi(credTxt(m),'Mis créditos','#f5c542'))+'</div>'+accR+
+    const kpisHtml=A?(kpi(auth,'Decos autorizados','#4ade80')+kpi(pend,'Pendientes','#f59e0b')+kpi(caidos.length,'🔴 Caídos','#f87171')+kpi(S.resellers.length,'Revendedores','#22e3c6')):(kpi(decos.length,'Mis decos','#22e3c6')+kpi(decos.filter(online).length,'🟢 En línea','#4ade80')+kpi(pend,'Por autorizar','#f59e0b')+kpi(credTxt(m),'Mis créditos','#f5c542'));
+    c.innerHTML=dlcard+'<div class="kpis">'+kpisHtml+'</div>'+accR+
       chartsCard(decos)+
       (caidos.length?'<div class="sec">🔴 Decos caídos (+10 min sin señal)</div>'+decoTable(caidos):'')+
       (A&&pendRc?'<div class="sec">💰 Recargas pendientes ('+pendRc+')</div>'+rechargeTable(S.recargas.filter(r=>r.estado==='pendiente')):'')+
@@ -316,7 +317,19 @@ function render(){
     c.innerHTML='<div class="kpis">'+kpi(credTxt(m),'Mis créditos','#f5c542')+'</div>'+
       '<div class="bar"><button class="btn" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>'+
       '<div class="sec">Mis solicitudes</div>'+rechargeTable(S.recargas);
-  }
+  } else if(S.view==='guia'){ c.innerHTML=guiaView(); loadApkVer(); }
+}
+function guiaPaso(n,tit,txt){return '<div style="display:flex;gap:14px;background:#0b1220;border:1px solid #1d2d45;border-radius:14px;padding:16px;margin-bottom:12px"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,#ff9a3c,#e2560f);color:#2a1000;display:grid;place-items:center;font-weight:800;flex-shrink:0">'+n+'</div><div><div style="font-weight:800;font-size:15px;margin-bottom:4px">'+tit+'</div><div style="color:#9fb0cc;font-size:13px;line-height:1.55">'+txt+'</div></div></div>';}
+function guiaView(){
+  return apkQrCard()+
+  guiaPaso(1,'Instala la app en el deco','Descarga el APK de arriba (o escanea el QR desde el deco). Pásala al TV Box por USB o cable, instálala y <b>ábrela una vez</b>. Queda corriendo sola.')+
+  guiaPaso(2,'El deco aparece solo','En unos segundos el deco se registra y aparece en <b>Mis decos</b> con su modelo. No tienes que escribir el ID.')+
+  guiaPaso(3,'Ponle el nombre del cliente','Abre el deco → <b>⚙ Controlar</b> → <b>Nombre del cliente</b>. Así sabes de quién es cada uno (ej. "TV Living de Juan").')+
+  guiaPaso(4,'Autoriza el deco','En el mismo menú toca <b>Autorizar</b>. Un deco sin autorizar no se puede desbloquear.')+
+  guiaPaso(5,'Conecta el canal','Toca <b>🔌 Conectar deco</b>. Si sale <b>🔓 canal listo / Conexión exitosa</b>, está listo para ejecutar. Si dice sin canal, revisa que el deco tenga la depuración/ADB abierta.')+
+  guiaPaso(6,'Desbloquea','Toca <b>🔓 Desbloquear</b> y elige la <b>compañía</b> del deco (Entel, Mundo, WOM…). El panel te muestra el resultado en vivo.')+
+  guiaPaso(7,'Créditos','Cada acción puede consumir crédito. Si te quedas sin saldo, ve a <b>Mis créditos</b> → <b>Pedir recarga</b> o <b>Canjear voucher</b>.')+
+  '<div style="background:#1a1206;border:1px solid #3a2a10;border-radius:14px;padding:16px;color:#f5c542;font-size:13px;line-height:1.55"><b>⚠️ Si no conecta:</b> casi siempre es que el deco no tiene el canal abierto. Revisa que la depuración/ADB esté activa en ese equipo. En <b>Consola en vivo</b> puedes ver el detalle exacto del error.</div>';
 }
 function apkQrCard(){const APK='https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk';return '<div style="display:flex;align-items:center;gap:16px;background:linear-gradient(160deg,#141021,#0b1322);border:1px solid #2a2140;border-radius:16px;padding:16px;margin-bottom:16px;flex-wrap:wrap"><img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(APK)+'" width="88" height="88" style="border-radius:10px;background:#fff;padding:5px" alt="QR"><div style="flex:1;min-width:170px"><div style="font-weight:800;font-size:15px">🦊 App Zorro para el deco</div><div style="color:#8595b5;font-size:12px;margin:4px 0 6px">Instálala en cada deco: escanea el QR desde el deco, o descárgala y pásala por USB.</div><div id="apkmeta" style="color:#f5c542;font-size:12px;font-weight:700;margin:0 0 9px">Cargando versión…</div><a class="btn sm" id="apkdl" href="'+APK+'" target="_blank" rel="noopener" style="text-decoration:none">📥 Descargar APK</a> <button class="btn sm ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+APK+'\');this.textContent=\'✓ Copiado\'">Copiar link</button></div></div>';}
 function decoApkCard(){var av=window.__apkver||{};var url=av.url||'https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk';return '<div style="background:#0d1526;border:1px solid #1b2740;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">'+'<div><div style="color:#f5c542;font-weight:700">\ud83d\udcf1 APK del comunicador (ZorroDeco)</div>'+'<div id="apkmeta" style="color:#8595b5;font-size:12px;margin-top:2px">Cargando versi\u00f3n\u2026</div></div>'+'<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="apkdl" href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none">\u2b07 Descargar APK</a>'+'<button class="btn ghost" onclick="nuevaVersionApk()">\u2795 Publicar versi\u00f3n</button></div></div>';}
