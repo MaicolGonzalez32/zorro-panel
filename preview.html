@@ -271,12 +271,12 @@ function liveChip(l){const m={ok:['a','🟢 OK'],reblock:['r','⚠ Re-bloqueado'
 function render(){
   if(!S.token)return;const A=admin(),m=S.me;
   const pendRc=S.recargas.filter(r=>r.estado==='pendiente').length;
-  let items=A?[['__s','Operación'],['dashboard','▦ Dashboard'],['decos','📺 Decos'],['monitor','📡 Monitoreo'],['__s','Negocio'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['tienda','🛒 Tienda'],['__s','Sistema'],['access','🕑 Accesos']]
+  let items=A?[['__s','Operación'],['dashboard','▦ Dashboard'],['decos','📺 Decos'],['monitor','📡 Monitoreo'],['autorizados','✅ Autorizados'],['__s','Negocio'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['tienda','🛒 Tienda'],['__s','Sistema'],['access','🕑 Accesos']]
              :[['__s','Operación'],['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['__s','Negocio'],['tienda','🛒 Mi Tienda'],['wallet','💳 Mis créditos']];
   document.getElementById('nav').innerHTML=items.map(([k,l])=>{if(k==='__s')return '<div class="navsec">'+esc(l)+'</div>';const badge=l.includes('@')?'<span class="dot">'+l.split('@')[1]+'</span>':'';return '<a class="'+(S.view===k?'on':'')+'" onclick="go(\''+k+'\')">'+l.split('@')[0]+badge+'</a>';}).join('');
   document.getElementById('rolebadge').innerHTML=A?'<div class="badge owner">👑 Super Admin<br><span style="opacity:.8">'+esc(S.name)+'</span></div>':'<div class="badge rs">🏪 '+esc(m?m.nombre:'')+'<br><span style="opacity:.8">Créditos: '+credTxt(m)+'</span></div>';
   const decos=S.decos,c=document.getElementById('content');
-  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],monitor:['Monitoreo','Estado y salud de cada deco'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],tienda:['Tienda','Apps que instalan los decos'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo']};
+  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],monitor:['Monitoreo','Estado y salud de cada deco'],autorizados:['Decos autorizados','Todos los activos, ordenados por nombre'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],tienda:['Tienda','Apps que instalan los decos'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo']};
   document.getElementById('ttl').textContent=T[S.view][0];document.getElementById('tsub').textContent=T[S.view][1];
   if(S.view==='dashboard'){
     const auth=decos.filter(d=>d.estado==='autorizado').length,pend=decos.filter(d=>d.estado==='pendiente').length;
@@ -298,6 +298,10 @@ function render(){
       '<select id="de" onchange="filtrarDecos()" style="'+inp+'">'+Object.keys(ops).map(o=>'<option value="'+o+'">'+ops[o]+'</option>').join('')+'</select>'+
       '<span id="dcount" style="color:#8595b5;font-size:12px"></span></div><div id="decolist"></div>';
     filtrarDecos();
+  } else if(S.view==='autorizados'){
+    const inp='background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:10px 13px;color:#fff;font-size:13px';
+    c.innerHTML='<div class="bar"><input id="aq" placeholder="🔍 Buscar por nombre o compañía…" oninput="filtrarAuto()" style="'+inp+';flex:1;min-width:170px"><button class="btn ghost" onclick="exportDecos()">⬇ Excel</button><span id="acount" style="color:#8595b5;font-size:12px"></span></div><div id="autolist"></div>';
+    filtrarAuto();
   } else if(S.view==='resellers'){ c.innerHTML='<div class="bar"><button class="btn" onclick="addReseller()">+ Nuevo revendedor</button><button class="btn ghost" onclick="exportResellers()">⬇ Excel</button></div>'+resellerTable();
   } else if(S.view==='credits'){ c.innerHTML='<div class="sec">Créditos por revendedor</div>'+resellerTable();
   } else if(S.view==='recharges'){
@@ -321,7 +325,7 @@ function go(v){S.view=v;render();}
 function canalBadge(t){if(!t)return '';if(t.canal===true)return ' <span class="chip" style="background:#0c2016;color:#22c55e;border:1px solid #22c55e">🔓 canal listo</span>';if(t.canal===false)return ' <span class="chip" style="background:#241206;color:#e2560f;border:1px solid #e2560f">🔒 sin canal</span>';return '';}
 function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos. Registra el primero.</div>';
   const rows=list.map(d=>{const o=online(d);
-    const _tel=d.telemetria||{};const _nombre=d.alias||_tel.modelo||d.mac;const nom='<b>'+esc(_nombre)+'</b><br><span class="mac" style="font-size:11px">'+esc(d.mac)+'</span>';
+    const _tel=d.telemetria||{};const _mod=_tel.modelo||'';const _nombre=d.alias||_mod||d.mac;const _sub=(d.alias&&_mod?esc(_mod)+' · ':'')+'<span class="mac" style="font-size:11px">'+esc(d.mac)+'</span>';const nom='<b>'+esc(_nombre)+'</b>'+(d.alias?'':' <span class="chip b" style="font-size:9px">sin nombre</span>')+'<br><span style="font-size:11px;color:#7f93b3">'+_sub+'</span>';
     return '<tr><td>'+nom+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+(o?'<span class="chip a">🟢 En línea</span>'+canalBadge(_tel):'<span class="chip b">⚫ '+hace(d.ultimo_latido)+'</span>')+'</td><td>'+stChip(d.estado)+'</td><td class="act">'+(d.estado!=='autorizado'?'<button class="btn g sm" title="Autorizar deco" onclick="decoApprove(\''+d.id+'\')">✓ Aprobar</button>':'')+'<button class="btn sm" onclick="openDeco(\''+d.id+'\')">⚙ Controlar</button>'+(A?'<button class="btn red sm" title="Eliminar deco" onclick="delDeco(\''+d.id+'\')">✕</button>':'')+'</td></tr>';}).join('');
   return '<table><tr><th>Deco</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Conexión</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
 function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
@@ -332,13 +336,13 @@ function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=ad
   const G_app=[ab('📦','Apps instaladas',"verApps('"+id+"')"),ab('📲','Instalar app',"installOn('"+id+"')"),ab('🛡️','Instalar Shizuku',"instalarShizuku('"+id+"')"),ab('🧹','Borrar datos app',"wipeOn('"+id+"')",'danger')];
   const G_ges=[];
   if(d.estado!=='autorizado')G_ges.push(ab('🔗','Autorizar deco',"decoApprove('"+id+"')",'go'));
-  G_ges.push(ab('✏️','Ponerle nombre',"renombrar('"+id+"')"));
+  G_ges.push(ab('✏️','Nombre del cliente',"renombrar('"+id+"')"));
   G_ges.push(ab('📋','Ver logs',"verLogs('"+id+"')"));
   G_ges.push(ab('🕑','Historial',"historial('"+id+"')"));
   if(A){G_ges.push(ab('🚫','Bloquear',"decoSet('"+id+"','bloqueado');closeDeco()",'danger'));G_ges.push(ab('🗑','Eliminar deco',"delDeco('"+id+"');closeDeco()",'danger'));}
   const grupo=(t,arr)=>arr.length?'<div class="grp">'+t+'</div><div class="acts">'+arr.join('')+'</div>':'';
   const bloques=grupo('🔌 Conexión',G_con)+grupo('🖥 Control remoto',G_rem)+grupo('🔓 Desbloqueo',G_des)+grupo('📦 Aplicaciones',G_app)+grupo('⚙️ Gestión',G_ges);
-  const tel=[['Conexión',o?'🟢 En línea':'⚫ Offline'],['Internet',o?'✓ Sí':'✗ No'],['Última señal',hace(d.ultimo_latido)],['Temp',(t.temp_c||'—')],['RAM libre',(t.ram_libre||'—')],['RAM total',(t.ram_total||'—')],['Almacenam.',(t.alm_libre||'—')],['Modelo',(t.modelo||'—')],['Android',(t.android?('v'+t.android):'—')],['Encendido',(t.uptime_min?(Math.floor(t.uptime_min/60)+'h '+(t.uptime_min%60)+'m'):'—')]];
+  const tel=[['Conexión',o?'🟢 En línea':'⚫ Offline'],['Internet',o?'✓ Sí':'✗ No'],['Última señal',hace(d.ultimo_latido)],['Temp',(t.temp_c||'—')],['RAM libre',(t.ram_libre||'—')],['RAM total',(t.ram_total||'—')],['Almacenam.',(t.alm_libre||'—')],['Marca',(t.marca||'—')],['Dispositivo',(t.dispositivo||t.modelo||'—')],['Android',(t.android?('v'+t.android):'—')],['MAC',(t.mac_wifi||'—')],['N° de serie',(t.serial||'—')],['ID interno',esc(d.mac)],['Encendido',(t.uptime_min?(Math.floor(t.uptime_min/60)+'h '+(t.uptime_min%60)+'m'):'—')]];
   const alerta=t.ram_baja?'<div class="chip r" style="display:block;padding:10px 12px;margin-bottom:10px;text-align:center">⚠️ Memoria baja en este deco — conviene limpiar o reiniciar</div>':'';
   document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>'+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">'+(d.alias?'<span class="mac">'+esc(d.mac)+'</span> · ':'')+esc(d.operador||'—')+' · '+stChip(d.estado)+(A?' · '+esc(rName(d.reseller_id)):'')+'</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
     '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+alerta+
@@ -369,7 +373,7 @@ function verPantalla(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
 }
 function tapImg(e,id){const im=e.target,r=im.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*1000),y=Math.round((e.clientY-r.top)/r.height*1000);rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:'tap',p_x:x,p_y:y,p_key:''});}
 function decoInput(id,modo,x,y,key){rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:modo,p_x:x,p_y:y,p_key:key});}
-async function renombrar(id){const d=S.decos.find(x=>x.id===id);formModal('Ponerle nombre al deco','Para reconocerlo fácil',[{k:'n',label:'Nombre',val:d&&d.alias||'',ph:'ej. TV Living de Juan'}],async g=>{closeDeco();act('zorro_deco_rename',{p_token:S.token,p_deco_id:id,p_alias:g.n||''},'✓ Nombre guardado');});}
+async function renombrar(id){const d=S.decos.find(x=>x.id===id);formModal('Nombre del cliente','El modelo del equipo lo detecta solo. Pon de quién es este deco.',[{k:'n',label:'Cliente',val:d&&d.alias||'',ph:'ej. Juanito / TV Living de Juan'}],async g=>{closeDeco();act('zorro_deco_rename',{p_token:S.token,p_deco_id:id,p_alias:g.n||''},'✓ Nombre guardado');});}
 async function verLogs(id){const{data,error}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const d=S.decos.find(x=>x.id===id);const rows=(error||!data||!data.length)?'<div class="empty">Sin logs todavía.</div>':'<table><tr><th>Nivel</th><th>Mensaje</th><th>Cuándo</th></tr>'+data.map(l=>'<tr><td>'+(l.nivel==='error'?'<span class="chip r">error</span>':l.nivel==='warn'?'<span class="chip p">warn</span>':'<span class="chip a">info</span>')+'</td><td style="white-space:normal;max-width:360px">'+esc(l.msg)+'</td><td>'+when(l.creado)+'</td></tr>').join('')+'</table>';
   document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📋 Logs · '+esc(d&&(d.alias||d.mac))+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Errores y eventos del deco</div></div><button class="xclose" onclick="openDeco(\''+id+'\')">✕</button></div>'+rows+'</div></div>';
 }
@@ -412,14 +416,31 @@ function filtrarDecos(){const qel=document.getElementById('dq'),sel=document.get
   if(!html)html='<div class="empty">Sin decos que coincidan.</div>';
   const dl=document.getElementById('decolist');if(dl)dl.innerHTML=html;
   const dc=document.getElementById('dcount');if(dc)dc.textContent=ds.length+' de '+S.decos.length;}
+function filtrarAuto(){const qel=document.getElementById('aq');const q=(qel?qel.value:'').toLowerCase().trim();
+  let ds=S.decos.filter(d=>d.estado==='autorizado');
+  if(q)ds=ds.filter(d=>((d.alias||'')+' '+(d.mac||'')+' '+(d.operador||'')+' '+rName(d.reseller_id)).toLowerCase().includes(q));
+  ds.sort((a,b)=>(a.alias||a.mac||'').toLowerCase().localeCompare((b.alias||b.mac||'').toLowerCase()));
+  const on=ds.filter(online),off=ds.filter(d=>!online(d));
+  let html='';
+  if(on.length)html+='<div class="sec">🟢 En línea ('+on.length+')</div>'+decoTable(on);
+  if(off.length)html+='<div class="sec">⚫ Sin conexión ('+off.length+')</div>'+decoTable(off);
+  if(!html)html='<div class="empty">No hay decos autorizados todavía.</div>';
+  const dl=document.getElementById('autolist');if(dl)dl.innerHTML=html;
+  const ac=document.getElementById('acount');if(ac)ac.textContent=ds.length+' autorizados';}
 function hace(ts){if(!ts)return 'nunca';const s=Math.floor((Date.now()-new Date(ts).getTime())/1000);if(s<60)return 'hace '+s+'s';if(s<3600)return 'hace '+Math.floor(s/60)+'m';if(s<86400)return 'hace '+Math.floor(s/3600)+'h';return 'hace '+Math.floor(s/86400)+'d';}
 function tel(d,k){return d.telemetria&&d.telemetria[k]!=null?d.telemetria[k]:'—';}
 function monitorTable(list){if(!list.length)return '<div class="empty">Sin decos para monitorear.</div>';
   const on=list.filter(online).length;
-  const rows=list.map(d=>{const o=online(d);
-    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+(o?'<span class="chip a">🟢 En línea</span>'+canalBadge(d.telemetria):'<span class="chip b">⚫ Offline</span>')+'<br><span style="color:#7f93b3;font-size:11px">'+hace(d.ultimo_latido)+'</span></td><td>'+esc(tel(d,'ram_libre'))+' / '+esc(tel(d,'ram_total'))+'</td><td>'+esc(tel(d,'alm_libre'))+' libre</td><td>'+esc(tel(d,'temp_c'))+'</td><td>'+esc(tel(d,'modelo'))+'<br><span style="color:#7f93b3;font-size:11px">Android '+esc(tel(d,'android'))+'</span></td></tr>';}).join('');
+  const rows=list.map(d=>{const o=online(d);const t=d.telemetria||{};const nom=d.alias||t.modelo||d.mac;
+    return '<tr><td><b>'+esc(nom)+'</b><br><span class="mac" style="font-size:11px">'+esc(d.mac)+'</span></td>'+
+      '<td>'+(o?'<span class="chip a">🟢 En línea</span>'+canalBadge(t):'<span class="chip b">⚫ Offline</span>')+'<br><span style="color:#7f93b3;font-size:11px">'+hace(d.ultimo_latido)+'</span></td>'+
+      '<td>'+esc(((t.marca?t.marca+' ':'')+(t.dispositivo||t.modelo||'')).trim()||'—')+'</td>'+
+      '<td>'+(t.android?('v'+esc(t.android)):'—')+'</td>'+
+      '<td class="mac">'+esc(t.mac_wifi||'—')+'</td>'+
+      '<td class="mono" style="font-size:11px">'+esc(t.serial||'—')+'</td>'+
+      '<td>'+esc(tel(d,'ram_libre'))+' / '+esc(tel(d,'ram_total'))+'</td></tr>';}).join('');
   return '<div class="kpis">'+kpi(on,'En línea ahora','#4ade80')+kpi(list.length-on,'Offline','#94a3b8')+kpi(list.length,'Total decos','#22e3c6')+'</div>'+
-    '<table><tr><th>MAC / ID</th><th>Conexión</th><th>RAM</th><th>Almacenamiento</th><th>Temp</th><th>Equipo</th></tr>'+rows+'</table>';}
+    '<table><tr><th>Deco</th><th>Conexión</th><th>Dispositivo</th><th>Android</th><th>MAC WiFi</th><th>N° serie</th><th>RAM</th></tr>'+rows+'</table>';}
 function appsTable(){if(!S.apps.length)return '<div class="empty">Sin apps aún. Sube la primera (Epic+, Xuper, launcher Tívo…).</div>';
   const A=admin();
   const rows=S.apps.map(a=>{const mia=A||a.propia;
