@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang=es><head><meta charset=UTF-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Zorro demo</title><style>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zorro · Panel</title>
+<style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{margin:0;background:#070b14;background-image:radial-gradient(900px 500px at 15% -5%,rgba(226,86,15,.10),transparent),radial-gradient(800px 500px at 100% 0%,rgba(34,227,198,.06),transparent);font-family:'Segoe UI',system-ui,sans-serif;color:#e8f0ff}
 .fox{background:linear-gradient(150deg,#ff9a3c,#e2560f);display:grid;place-items:center}
@@ -18,6 +20,10 @@ body{margin:0;background:#070b14;background-image:radial-gradient(900px 500px at
 .logo .f{width:38px;height:38px;border-radius:11px;padding:6px}
 .logo .by{font-size:9px;color:#9a8366;font-weight:700;letter-spacing:1px;display:block}
 .nav{margin-top:22px}
+.navsec{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:#5b6b8c;font-weight:800;padding:15px 14px 6px}
+.navsec:first-child{padding-top:4px}
+.grp{font-size:12px;font-weight:800;color:#9fb0cc;letter-spacing:.3px;margin:18px 0 9px}
+.grp:first-of-type{margin-top:4px}
 .nav a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;color:#9fb0cc;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:3px;position:relative}
 .nav a:hover{background:#121c2e;color:#cfe0ff}
 .nav a.on{background:linear-gradient(90deg,rgba(255,154,60,.18),rgba(255,154,60,.04));color:#ff9a3c;box-shadow:inset 3px 0 0 #ff9a3c}
@@ -80,6 +86,7 @@ tbody tr:hover td,table tr:hover td{background:#0e1826}
   .side{position:relative;width:100%;padding:12px 12px 2px;border-right:none;border-bottom:1px solid #1b2740}
   .logo{padding:0}
   .nav{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+  .navsec{display:none}
   .nav a{flex:0 0 auto;margin-bottom:0;white-space:nowrap;font-size:13px;padding:9px 13px}
   .nav a.on{box-shadow:inset 0 -3px 0 #ff9a3c}
   .nav a .dot{position:static;margin-left:6px}
@@ -96,54 +103,351 @@ tbody tr:hover td,table tr:hover td{background:#0e1826}
   .tablewrap,table{display:block;overflow-x:auto;white-space:nowrap}
   .box{width:100%}
 }
-</style></head><body>
-<div class="app">
-  <div class="side">
-    <div class="logo"><div class="fox f" style="width:38px;height:38px;border-radius:11px;padding:6px"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div><div>Zorro<span class="by">PANEL · by MaicolG</span></div></div>
-    <div class="nav">
-      <a class="on">▦ Dashboard</a><a>📺 Decos</a><a>📡 Monitoreo</a><a>👥 Revendedores</a><a>💳 Créditos</a><a>💰 Recargas<span class="dot">2</span></a><a>🛒 Tienda</a><a>🕑 Accesos</a>
-    </div>
-    <div class="badge owner">👑 Super Admin<br><span style="opacity:.8">maicol</span></div>
-    <button class="logout">Cerrar sesión</button>
-    <div class="conn">● conectado · seguro</div>
-  </div>
-  <div class="main">
-    <div class="top"><div><h1>Dashboard</h1><div class="sub">Resumen general</div></div></div>
-    <div class="kpis">
-      <div class="kpi"><div class="n" style="color:#4ade80">128</div><div class="l">Decos autorizados</div></div>
-      <div class="kpi"><div class="n" style="color:#f59e0b">7</div><div class="l">Pendientes</div></div>
-      <div class="kpi"><div class="n" style="color:#f87171">2</div><div class="l">⚠️ Re-bloqueados</div></div>
-      <div class="kpi"><div class="n" style="color:#22e3c6">16</div><div class="l">Revendedores</div></div>
-    </div>
-    <div class="sec">Últimos decos</div>
-    <table><tr><th>MAC / ID</th><th>Operador</th><th>Revendedor</th><th>Conexión</th><th>Estado</th><th>Acciones</th></tr>
-      <tr><td class="mac">AA:BB:CC:01</td><td>Entel</td><td>Raúl</td><td><span class="chip a">🟢 En línea</span></td><td><span class="chip a">Autorizado</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
-      <tr><td class="mac">AA:BB:CC:02</td><td>Mundo</td><td>Camila</td><td><span class="chip b">⚫ hace 4m</span></td><td><span class="chip p">Pendiente</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
-      <tr><td class="mac">AA:BB:CC:03</td><td>Fuse</td><td>Diego</td><td><span class="chip a">🟢 En línea</span></td><td><span class="chip r">Bloqueado</span></td><td class="act"><button class="btn sm">⚙ Controlar</button></td></tr>
-    </table>
+.form{display:flex;flex-direction:column;gap:13px;margin:16px 0 4px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:12px;color:#9fb0cc;font-weight:600}
+.fld input,.fld select{background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:12px 13px;color:#fff;font-size:14px;width:100%}
+.fld input:focus,.fld select:focus{outline:none;border-color:#ff9a3c}
+.fld.chk{flex-direction:row;align-items:center;gap:9px;font-size:14px;color:#cfe0ff;cursor:pointer}
+.fld.chk input{width:18px;height:18px;accent-color:#ff9a3c}
+#toasts{position:fixed;top:16px;right:16px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{background:linear-gradient(160deg,#101a2c,#0a1018);border:1px solid #27385a;border-left:4px solid #22c55e;border-radius:12px;padding:12px 15px;color:#e8f0ff;font-size:13px;line-height:1.45;white-space:pre-line;box-shadow:0 12px 34px rgba(0,0,0,.45);opacity:0;transform:translateX(24px);transition:opacity .28s ease,transform .28s ease;cursor:pointer}
+.toast.show{opacity:1;transform:none}
+.toast.err{border-left-color:#f87171}
+.toast.warn{border-left-color:#f59e0b}
+@media(max-width:760px){#toasts{top:auto;bottom:16px;left:12px;right:12px;max-width:none}.toast{transform:translateY(24px)}.toast.show{transform:none}}
+</style></head>
+<body>
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="fox lg"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div>
+    <h2>Zorro</h2><div class="by">PANEL · by MaicolG</div>
+    <p id="gsub">Conectando…</p>
+    <input id="gu" placeholder="Usuario" autocomplete="off">
+    <input id="gp" type="password" placeholder="Contraseña">
+    <button class="btn" id="gbtn" onclick="gateSubmit()">Entrar</button>
+    <div class="err" id="gerr"></div>
   </div>
 </div>
-<div id="modal"><div class="ov"><div class="mc">
-  <div class="mch"><div><h3>AA:BB:CC:01</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">Entel · <span class="chip a">Autorizado</span> · Raúl</div></div><button class="xclose">✕</button></div>
-  <div class="telg">
-    <div class="telc"><div class="v">🟢 En línea</div><div class="k">Conexión</div></div>
-    <div class="telc"><div class="v">hace 12s</div><div class="k">Última señal</div></div>
-    <div class="telc"><div class="v">41C</div><div class="k">Temp</div></div>
-    <div class="telc"><div class="v">512MB</div><div class="k">RAM libre</div></div>
-    <div class="telc"><div class="v">2.0GB</div><div class="k">RAM total</div></div>
-    <div class="telc"><div class="v">3.1GB</div><div class="k">Almacenam.</div></div>
-    <div class="telc"><div class="v">X96 Max</div><div class="k">Modelo</div></div>
-    <div class="telc"><div class="v">v11</div><div class="k">Android</div></div>
-    <div class="telc"><div class="v">8h 20m</div><div class="k">Encendido</div></div>
+<div class="app hide" id="app">
+  <div class="side">
+    <div class="logo"><div class="fox f"><svg viewBox="0 0 64 64" width="100%"><g fill="#fff"><path d="M8 9C18 10 22 16 24 23L12 26C9 20 7 14 8 9Z"/><path d="M56 9C46 10 42 16 40 23L52 26C55 20 57 14 56 9Z"/><path d="M11 23C24 19 40 19 53 23C50 36 44 45 32 53C20 45 14 36 11 23Z"/></g><path d="M24 42C28 46 36 46 40 42L36 40C33 42 31 42 28 40Z" fill="#e2560f"/><path d="M22 30L30 32L23 36Z" fill="#1a1008"/><path d="M42 30L34 32L41 36Z" fill="#1a1008"/><circle cx="32" cy="45" r="2.3" fill="#1a1008"/></svg></div>
+      <div>Zorro<span class="by">PANEL · by MaicolG</span></div></div>
+    <div class="nav" id="nav"></div>
+    <div id="rolebadge"></div>
+    <button class="logout" onclick="logout()">Cerrar sesión</button>
+    <div class="conn" id="conn"></div>
   </div>
-  <div class="sec" style="margin-bottom:0">Acciones</div>
-  <div class="acts">
-    <button class="actb go"><span class="i">✅</span><span>Desbloquear</span></button>
-    <button class="actb"><span class="i">🔧</span><span>Reparar / reaplicar</span></button>
-    <button class="actb"><span class="i">📲</span><span>Instalar app</span></button>
-    <button class="actb danger"><span class="i">🧹</span><span>Borrar datos</span></button>
-    <button class="actb"><span class="i">🔄</span><span>Reiniciar deco</span></button>
-    <button class="actb danger"><span class="i">🚫</span><span>Bloquear</span></button>
+  <div class="main">
+    <div class="top"><div><h1 id="ttl">Dashboard</h1><div class="sub" id="tsub"></div></div></div>
+    <div id="content"></div>
   </div>
-</div></div></div>
+</div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://xednowvuyugnjzgbdnog.supabase.co';
+const SB_KEY='sb_publishable_IRHVhCrX3rMcInKQUs3JaA__bbacfZS';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=ts=>{if(!ts)return '—';const d=new Date(ts);return d.toLocaleDateString('es-CL')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});};
+const ERR={LOGIN:'Usuario o contraseña incorrectos',SUSPENDIDO:'Cuenta suspendida',AUTH:'Sesión expirada, vuelve a entrar',SIN_CREDITOS:'Sin créditos suficientes. Recarga primero.',USUARIO_EXISTE:'Ese usuario ya existe',VOUCHER_INVALIDO:'Voucher inválido o ya usado',FORBIDDEN:'No tienes permiso',YA_EXISTE:'Ya existe un administrador',NO_AUTORIZADO:'Primero autoriza el deco (botón 🔗 Autorizar), después desbloquea.',SIN_COMPANIA:'No se seleccionó compañía.',TIPO_INVALIDO:'Acción no permitida',NO_EXISTE:'Ese deco ya no existe',DEVICE_AUTH:'El deco no está vinculado'};
+const emsg=e=>{const m=(e&&e.message)||'';for(const k in ERR)if(m.includes(k))return ERR[k];return m||'Error';};
+const S={token:null,setup:false,role:null,name:null,me:null,resellers:[],decos:[],recargas:[],vouchers:[],accesos:[],apps:[],view:'dashboard'};
+let timer=null;
+
+function toast(msg){msg=String(msg==null?'':msg);const t=document.createElement('div');const err=/⚠️|❌|[Ee]rror|incorrect|inválid|inval|No tienes|expir|SIN_|FORBIDDEN|offline/.test(msg);const warn=/⚠|Primero|revisa|necesita/i.test(msg)&&!err;t.className='toast'+(err?' err':warn?' warn':'');t.textContent=msg;t.onclick=()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);};document.getElementById('toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{if(t.parentNode){t.classList.remove('show');setTimeout(()=>t.remove(),300);}},5000);}
+async function rpc(fn,args){return await sb.rpc(fn,args||{});}
+function infoModal(titulo,lineas,sub){const body=lineas.map(l=>'<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #141f30"><span style="color:#8595b5;font-size:13px">'+esc(l[0])+'</span><b class="mono" style="color:#e8f0ff;font-size:15px">'+esc(l[1])+'</b></div>').join('');document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:400px"><div class="mch"><div><h3>'+esc(titulo)+'</h3>'+(sub?'<div style="color:#8595b5;font-size:12px;margin-top:4px">'+esc(sub)+'</div>':'')+'</div><button class="xclose" onclick="closeDeco()">✕</button></div><div style="margin:12px 0 2px">'+body+'</div><button class="btn" style="width:100%;margin-top:16px" onclick="closeDeco()">Listo</button></div></div>';}
+function setConn(ok,msg){const c=document.getElementById('conn');if(!c)return;c.className='conn'+(ok?'':' off');c.textContent=ok?'● conectado · seguro':'● sin conexión'+(msg?' — '+msg.slice(0,30):'');}
+
+async function loadState(){
+  const {data,error}=await rpc('zorro_state',{p_token:S.token});
+  if(error){ setConn(false,error.message); if((error.message||'').includes('AUTH')){logout();} return false; }
+  S.role=data.role;S.name=data.name;S.me=data.me||null;
+  S.resellers=data.resellers||[];S.decos=data.decos||[];S.recargas=data.recargas||[];S.vouchers=data.vouchers||[];S.accesos=data.accesos||[];S.apps=data.apps||[];
+  try{const nowOn=new Set(S.decos.filter(online).map(d=>d.id));if(S._prevOn){S.decos.forEach(d=>{if(S._prevOn.has(d.id)&&!nowOn.has(d.id))toast('🔴 '+(d.alias||d.mac)+' se desconectó');});}S._prevOn=nowOn;}catch(e){}
+  setConn(true);return true;
+}
+
+(async function(){
+  try{
+    const {data,error}=await rpc('zorro_needs_setup');
+    if(error) throw error;
+    S.setup=(data===true);
+  }catch(e){document.getElementById('gsub').textContent='No se pudo conectar al servidor. Revisa tu internet y recarga.';setConn(false);return;}
+  const tok=sessionStorage.getItem('zorro_token');
+  if(tok){S.token=tok;if(await loadState()){enterApp();return;}}
+  showGate();
+})();
+
+function showGate(){document.getElementById('gsub').textContent=S.setup?'Crea tu cuenta Super Admin':'Ingresa a tu cuenta';document.getElementById('gbtn').textContent=S.setup?'Crear cuenta':'Entrar';document.getElementById('gate').classList.remove('hide');document.getElementById('app').classList.add('hide');}
+async function gateSubmit(){
+  const u=document.getElementById('gu').value.trim(),p=document.getElementById('gp').value,err=document.getElementById('gerr');err.textContent='';
+  if(!u||!p){err.textContent='Completa usuario y contraseña';return;}
+  document.getElementById('gbtn').textContent='…';
+  const {data,error}=await rpc(S.setup?'zorro_bootstrap_admin':'zorro_login',{p_usuario:u,p_password:p});
+  document.getElementById('gbtn').textContent=S.setup?'Crear cuenta':'Entrar';
+  if(error){err.textContent=emsg(error);return;}
+  S.token=data.token;sessionStorage.setItem('zorro_token',S.token);
+  await loadState();enterApp();
+}
+function enterApp(){document.getElementById('gate').classList.add('hide');document.getElementById('app').classList.remove('hide');S.view='dashboard';render();if(timer)clearInterval(timer);timer=setInterval(async()=>{if(S.token){await loadState();render();}},8000);}
+async function logout(){if(S.token){try{await rpc('zorro_logout',{p_token:S.token});}catch(e){}}sessionStorage.removeItem('zorro_token');S.token=null;if(timer)clearInterval(timer);document.getElementById('gp').value='';S.setup=false;showGate();}
+async function refresh(){await loadState();render();}
+async function act(fn,args,okMsg){const{data,error}=await rpc(fn,args);if(error){toast('⚠️ '+emsg(error));return false;}if(okMsg)toast(okMsg);await refresh();return data||true;}
+
+// ---- acciones admin ----
+function formModal(titulo,sub,campos,onOk){
+  const body=campos.map(c=>{
+    if(c.type==='check')return '<label class="fld chk"><input type="checkbox" id="f_'+c.k+'" '+(c.val?'checked':'')+'>'+esc(c.label)+'</label>';
+    if(c.type==='select')return '<div class="fld"><span>'+esc(c.label)+'</span><select id="f_'+c.k+'">'+c.opts.map(o=>'<option'+(o===c.val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+    return '<div class="fld"><span>'+esc(c.label)+'</span><input id="f_'+c.k+'" type="'+(c.type||'text')+'" value="'+esc(c.val||'')+'" placeholder="'+esc(c.ph||'')+'"></div>';
+  }).join('');
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:460px"><div class="mch"><div><h3>'+esc(titulo)+'</h3>'+(sub?'<div style="color:#8595b5;font-size:12px;margin-top:4px">'+esc(sub)+'</div>':'')+'</div><button class="xclose" onclick="closeDeco()">✕</button></div><div class="form">'+body+'</div><button class="btn" style="width:100%;margin-top:6px" id="fok">Guardar</button></div></div>';
+  document.getElementById('fok').onclick=()=>{const g={};campos.forEach(c=>{const el=document.getElementById('f_'+c.k);g[c.k]=c.type==='check'?el.checked:el.value.trim();});onOk(g);};
+}
+function addReseller(){
+  formModal('Nuevo revendedor','Crea una cuenta de revendedor con su login.',[
+    {k:'nombre',label:'Nombre'},
+    {k:'usuario',label:'Usuario (login)'},
+    {k:'pass',label:'Contraseña',type:'password'},
+    {k:'ilim',label:'Créditos ilimitados (sin autorización)',type:'check',val:true},
+    {k:'creditos',label:'Créditos iniciales (si NO es ilimitado)',val:'0'},
+    {k:'nivel',label:'Nivel',type:'select',opts:['bronce','plata','oro'],val:'bronce'}
+  ],async g=>{if(!g.nombre||!g.usuario||!g.pass){toast('Completa nombre, usuario y contraseña.');return;}closeDeco();
+    await act('zorro_add_reseller',{p_token:S.token,p_nombre:g.nombre,p_usuario:g.usuario,p_password:g.pass,p_ilimitado:g.ilim,p_creditos:parseInt(g.creditos)||0,p_nivel:(g.nivel||'bronce').toLowerCase()},'✓ Revendedor creado · Usuario: '+g.usuario+' · '+(g.ilim?'ilimitado':(parseInt(g.creditos)||0)+' créditos'));});
+}
+async function addCredits(r){formModal('Sumar créditos','A '+r.nombre+' · actual: '+(r.ilimitado?'∞':(r.creditos||0)),[{k:'n',label:'Créditos a sumar',type:'number',val:'10'}],async g=>{const n=parseInt(g.n);if(isNaN(n)){toast('Número inválido');return;}closeDeco();act('zorro_add_credits',{p_token:S.token,p_id:r.id,p_delta:n},'✓ Créditos actualizados');});}
+async function setCreditMode(r){formModal('Modo de créditos','De '+r.nombre,[{k:'ilim',label:'Créditos ilimitados (sin autorización)',type:'check',val:!!r.ilimitado},{k:'cred',label:'Cantidad fija (si NO es ilimitado)',type:'number',val:r.creditos||0}],async g=>{closeDeco();act('zorro_set_credit_mode',{p_token:S.token,p_id:r.id,p_ilimitado:g.ilim,p_creditos:parseInt(g.cred)||0},'✓ Modo actualizado');});}
+async function toggleReseller(r){act('zorro_toggle_reseller',{p_token:S.token,p_id:r.id});}
+async function resetPass(r){formModal('Nueva contraseña','Para '+r.nombre,[{k:'p',label:'Contraseña nueva',type:'password'}],async g=>{if(!g.p){toast('Escribe una contraseña');return;}closeDeco();act('zorro_reset_pass',{p_token:S.token,p_id:r.id,p_password:g.p},'Contraseña actualizada ✓');});}
+async function genVoucher(){formModal('Generar voucher','Crea un código canjeable por créditos',[{k:'c',label:'Créditos del voucher',type:'number',val:'10'}],async g=>{const c=parseInt(g.c);if(!c){toast('Número inválido');return;}closeDeco();const d=await act('zorro_gen_voucher',{p_token:S.token,p_creditos:c});if(d&&d.codigo)infoModal('🎟️ Voucher creado',[['Código',d.codigo],['Créditos',c]],'Comparte este código con el revendedor para que lo canjee.');});}
+async function approveRecharge(rc){const r=S.resellers.find(x=>x.id===rc.reseller_id);formModal('Aprobar recarga','Para '+(r?r.nombre:'revendedor'),[{k:'n',label:'Créditos a acreditar',type:'number',val:rc.monto||10}],async g=>{const n=parseInt(g.n);if(isNaN(n)){toast('Número inválido');return;}closeDeco();act('zorro_approve_recharge',{p_token:S.token,p_id:rc.id,p_creditos:n},'✓ Créditos acreditados');});}
+async function rejectRecharge(rc){act('zorro_reject_recharge',{p_token:S.token,p_id:rc.id});}
+
+// ---- decos ----
+async function decoApprove(id){closeDeco();act('zorro_deco_approve',{p_token:S.token,p_deco_id:id},'🔗 Deco autorizado (vinculado). Ahora puedes desbloquearlo eligiendo la compañía.');}
+async function decoAuthorize(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  if(d.estado!=='autorizado'){toast('Primero toca 🔗 Autorizar deco. Después desbloquea.');return;}
+  const ops=[['Orión','Orión / Tívo / VTR'],['Entel','Entel'],['Mundo','Mundo'],['Fuse','Fuse / EvoFuse / SEI700'],['WOM','WOM'],['DirecTV','DirecTV']];
+  const btns=ops.map(o=>'<button class="actb go" style="justify-content:center" onclick="doDesbloquear(\''+id+'\',\''+o[0]+'\')">📡 '+esc(o[1])+'</button>').join('');
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>✅ Desbloquear '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Elige la compañía del deco. Se mandan los comandos de desbloqueo + cambio de launcher de esa compañía. El deco te reportará el resultado (o el error) en 📋 Ver logs.</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div class="acts">'+btns+'</div></div></div>';}
+async function doDesbloquear(id,op){const r=await act('zorro_deco_desbloquear',{p_token:S.token,p_deco_id:id,p_operador:op});if(r!==false)consola(id,'✅ Desbloqueo '+op+' enviado…');}
+async function instalarShizuku(id){closeDeco();act('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'instalar_shizuku',p_payload:{}},'🛡️ Orden de instalar Shizuku enviada. Si el deco no tiene permisos de shell aún, te lo dirá en los logs (necesita activarse una vez).');}
+async function verApps(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📦 Apps de '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Pidiendo la lista al deco…</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div id="appsbox"><div class="empty">Esperando respuesta del deco… puede tardar unos segundos (necesita estar en línea y con permisos de shell)</div></div></div></div>';
+  await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'listar',p_payload:{}});
+  let tries=0;const box=()=>document.getElementById('appsbox');
+  const tick=async()=>{tries++;const{data}=await rpc('zorro_deco_apps',{p_token:S.token,p_deco_id:id});const b=box();if(!b)return true;
+    if(data&&data.length){b.innerHTML='<table><tr><th>Aplicación</th><th></th></tr>'+data.map(p=>{var nom=typeof p==='string'?'':(p.nombre||'');var paq=typeof p==='string'?p:(p.paquete||'');var cell=nom?'<b>'+esc(nom)+'</b><br><span style="color:#7f93b3;font-size:11px;font-family:monospace">'+esc(paq)+'</span>':'<span style="font-family:monospace;font-size:12px">'+esc(paq)+'</span>';return '<tr><td>'+cell+'</td><td class="act"><button class="btn sm danger" onclick="desinstalar(\''+id+'\',\''+esc(paq)+'\')">🗑 Desinstalar</button></td></tr>';}).join('')+'</table>';return true;}
+    if(tries>20){b.innerHTML='<div class="empty">El deco no respondió con la lista. Puede estar offline o sin permisos de shell (root/Shizuku).</div>';return true;}
+    return false;};
+  if(await tick())return;const iv=setInterval(async()=>{if(await tick())clearInterval(iv);},2000);}
+async function desinstalar(id,paq){if(!paq)return;confirmModal('Desinstalar app','¿Desinstalar '+paq+' del deco?',()=>cmd(id,'desinstalar',{paquete:paq},'Desinstalar '+paq),{danger:true,ok:'Desinstalar'});}
+async function decoSet(id,estado){act('zorro_deco_set',{p_token:S.token,p_deco_id:id,p_estado:estado});}
+async function decoRepair(id){const d=S.decos.find(x=>x.id===id);act('zorro_deco_repair',{p_token:S.token,p_deco_id:id},'Orden "reparar" enviada a '+(d?d.mac:'')+'. Se ejecuta cuando el deco esté en línea. No cobra crédito.');}
+async function delDeco(id){const d=S.decos.find(x=>x.id===id);confirmModal('Eliminar deco','¿Eliminar '+(d?(d.alias||d.mac):'')+' del panel?\nEsta acción no se puede deshacer.',()=>act('zorro_del_deco',{p_token:S.token,p_deco_id:id},'Deco eliminado'),{danger:true,ok:'Eliminar'});}
+function addDeco(){const ops=['Orión','Entel','Mundo','Fuse','WOM','DirecTV'];const rs=['(sin asignar)'].concat(S.resellers.map(r=>r.nombre));
+  const campos=[{k:'mac',label:'MAC / ID del deco',ph:'ej. AA:BB:CC:DD:EE:FF'},{k:'operador',label:'Compañía',type:'select',opts:ops,val:'Entel'}];
+  if(S.role==='admin')campos.push({k:'rev',label:'Revendedor',type:'select',opts:rs,val:'(sin asignar)'});
+  formModal('Registrar deco','Agrega un deco manualmente al panel.',campos,async g=>{if(!g.mac){toast('Falta el ID/MAC del deco.');return;}
+    let rid=null;if(g.rev&&g.rev!=='(sin asignar)'){const r=S.resellers.find(x=>x.nombre===g.rev);rid=r?r.id:null;}closeDeco();
+    await act('zorro_add_deco',{p_token:S.token,p_mac:g.mac,p_operador:g.operador,p_reseller_id:rid},'✓ Deco registrado');});}
+
+// ---- revendedor ----
+async function pedirRecarga(){formModal('Pedir recarga','El admin la revisa y acredita',[{k:'monto',label:'¿Cuántos créditos pides?',type:'number',val:'20'},{k:'ref',label:'Referencia / comprobante (opcional)',ph:'ej. N° de transferencia'}],async g=>{closeDeco();act('zorro_pedir_recarga',{p_token:S.token,p_monto:parseInt(g.monto)||0,p_referencia:g.ref||''},'✓ Solicitud enviada al admin.');});}
+async function canjearVoucher(){formModal('Canjear voucher','Ingresa el código que te dieron',[{k:'codigo',label:'Código del voucher',ph:'ZV-...'}],async g=>{const codigo=(g.codigo||'').trim();if(!codigo){toast('Escribe el código');return;}closeDeco();const d=await act('zorro_canjear_voucher',{p_token:S.token,p_codigo:codigo});if(d&&d.creditos)toast('✓ +'+d.creditos+' créditos canjeados.');});}
+
+// ---- render ----
+const admin=()=>S.role==='admin';
+function rName(id){const r=S.resellers.find(x=>x.id===id);return r?r.nombre:'—';}
+function credTxt(r){return r&&r.ilimitado?'∞':(r?r.creditos||0:0);}
+function lvlChip(l){const m={oro:'gold',plata:'slv',bronce:'brz'};return '<span class="chip '+(m[l]||'brz')+'">'+esc(l||'bronce')+'</span>';}
+function stChip(s){const m={autorizado:['a','Autorizado'],pendiente:['p','Pendiente'],rechazado:['r','Rechazado'],bloqueado:['b','Bloqueado']};const x=m[s]||['b',s];return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}
+function liveChip(l){const m={ok:['a','🟢 OK'],reblock:['r','⚠ Re-bloqueado'],offline:['b','⚫ Offline']};const x=m[l]||['b','—'];return '<span class="chip '+x[0]+'">'+x[1]+'</span>';}
+
+function render(){
+  if(!S.token)return;const A=admin(),m=S.me;
+  const pendRc=S.recargas.filter(r=>r.estado==='pendiente').length;
+  let items=A?[['__s','Operación'],['dashboard','▦ Dashboard'],['decos','📺 Decos'],['monitor','📡 Monitoreo'],['__s','Negocio'],['resellers','👥 Revendedores'],['credits','💳 Créditos'],['recharges','💰 Recargas'+(pendRc?' @'+pendRc:'')],['tienda','🛒 Tienda'],['__s','Sistema'],['access','🕑 Accesos']]
+             :[['__s','Operación'],['dashboard','▦ Resumen'],['decos','📺 Mis decos'],['__s','Negocio'],['tienda','🛒 Mi Tienda'],['wallet','💳 Mis créditos']];
+  document.getElementById('nav').innerHTML=items.map(([k,l])=>{if(k==='__s')return '<div class="navsec">'+esc(l)+'</div>';const badge=l.includes('@')?'<span class="dot">'+l.split('@')[1]+'</span>':'';return '<a class="'+(S.view===k?'on':'')+'" onclick="go(\''+k+'\')">'+l.split('@')[0]+badge+'</a>';}).join('');
+  document.getElementById('rolebadge').innerHTML=A?'<div class="badge owner">👑 Super Admin<br><span style="opacity:.8">'+esc(S.name)+'</span></div>':'<div class="badge rs">🏪 '+esc(m?m.nombre:'')+'<br><span style="opacity:.8">Créditos: '+credTxt(m)+'</span></div>';
+  const decos=S.decos,c=document.getElementById('content');
+  const T={dashboard:[A?'Dashboard':'Resumen',A?'Resumen general':'Tu actividad'],decos:[A?'Decos':'Mis decos','Autoriza, monitorea y controla'],monitor:['Monitoreo','Estado y salud de cada deco'],resellers:['Revendedores','Gestiona tu red'],credits:['Créditos','Saldos y modo'],recharges:['Recargas','Solicitudes y vouchers'],tienda:['Tienda','Apps que instalan los decos'],access:['Accesos','Historial de ingresos'],wallet:['Mis créditos','Recarga tu saldo']};
+  document.getElementById('ttl').textContent=T[S.view][0];document.getElementById('tsub').textContent=T[S.view][1];
+  if(S.view==='dashboard'){
+    const auth=decos.filter(d=>d.estado==='autorizado').length,pend=decos.filter(d=>d.estado==='pendiente').length;
+    const caidos=decos.filter(caido);
+    const APK='https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk';
+    const dlcard='<div style="display:flex;align-items:center;gap:16px;background:linear-gradient(160deg,#141021,#0b1322);border:1px solid #2a2140;border-radius:16px;padding:16px;margin-bottom:18px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+encodeURIComponent(APK)+'" width="84" height="84" style="border-radius:10px;background:#fff;padding:5px" alt="QR"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">🦊 App Zorro para el deco</div><div style="color:#8595b5;font-size:12px;margin:4px 0 4px">Instálala en cada deco. Escanea el QR desde el deco, o descárgala y pásala por USB/cable.</div><div id="apkmeta" style="color:#f5c542;font-size:12px;font-weight:700;margin:0 0 9px">Cargando versión…</div><a class="btn sm" id="apkdl" href="'+APK+'" target="_blank" style="text-decoration:none">📥 Descargar APK</a> <button class="btn sm ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+APK+'\');this.textContent=\'✓ Copiado\'">Copiar link</button></div></div>';
+    c.innerHTML=dlcard+'<div class="kpis">'+kpi(auth,'Decos autorizados','#4ade80')+kpi(pend,'Pendientes','#f59e0b')+kpi(caidos.length,'🔴 Caídos','#f87171')+(A?kpi(S.resellers.length,'Revendedores','#22e3c6'):kpi(credTxt(m),'Mis créditos','#f5c542'))+'</div>'+
+      chartsCard(decos)+
+      (caidos.length?'<div class="sec">🔴 Decos caídos (+10 min sin señal)</div>'+decoTable(caidos):'')+
+      (A&&pendRc?'<div class="sec">💰 Recargas pendientes ('+pendRc+')</div>'+rechargeTable(S.recargas.filter(r=>r.estado==='pendiente')):'')+
+      '<div class="sec">Pendientes de aprobar</div>'+decoTable(decos.filter(d=>d.estado==='pendiente'))+
+      '<div class="sec">Últimos decos</div>'+decoTable(decos.slice(-6).reverse());
+    loadApkVer();
+  } else if(S.view==='decos'){
+    const inp='background:#070b14;border:1px solid #1d2d45;border-radius:11px;padding:10px 13px;color:#fff;font-size:13px';
+    const ops={'':'Todos','autorizado':'Autorizados','pendiente':'Pendientes','bloqueado':'Bloqueados','online':'🟢 En línea','offline':'⚫ Offline'};
+    c.innerHTML='<div class="bar"><button class="btn" onclick="addDeco()">+ Registrar deco</button><button class="btn ghost" onclick="exportDecos()">⬇ Excel</button>'+
+      '<input id="dq" placeholder="🔍 Buscar nombre, MAC, compañía…" oninput="filtrarDecos()" style="'+inp+';flex:1;min-width:170px">'+
+      '<select id="de" onchange="filtrarDecos()" style="'+inp+'">'+Object.keys(ops).map(o=>'<option value="'+o+'">'+ops[o]+'</option>').join('')+'</select>'+
+      '<span id="dcount" style="color:#8595b5;font-size:12px"></span></div><div id="decolist"></div>';
+    filtrarDecos();
+  } else if(S.view==='resellers'){ c.innerHTML='<div class="bar"><button class="btn" onclick="addReseller()">+ Nuevo revendedor</button><button class="btn ghost" onclick="exportResellers()">⬇ Excel</button></div>'+resellerTable();
+  } else if(S.view==='credits'){ c.innerHTML='<div class="sec">Créditos por revendedor</div>'+resellerTable();
+  } else if(S.view==='recharges'){
+    c.innerHTML='<div class="bar"><button class="btn" onclick="genVoucher()">+ Generar voucher</button><button class="btn ghost" onclick="exportRecargas()">⬇ Excel</button></div>'+
+      '<div class="sec">Solicitudes de recarga</div>'+rechargeTable(S.recargas)+
+      '<div class="sec">Vouchers</div>'+voucherTable();
+  } else if(S.view==='access'){ c.innerHTML=accessTable();
+  } else if(S.view==='monitor'){ c.innerHTML=monitorTable(decos);
+  } else if(S.view==='tienda'){ c.innerHTML=(A?decoApkCard():'')+'<div class="bar"><button class="btn" onclick="pickApk()">⬆ Subir APK'+(A?' (global)':' a mi tienda')+'</button>'+(A?'<button class="btn ghost" onclick="appAdd()">+ Agregar por URL</button>':'')+'<span id="upst" style="color:#8595b5;font-size:12px"></span></div>'+appsTable(); if(A)loadApkVer();
+  } else if(S.view==='wallet'){
+    c.innerHTML='<div class="kpis">'+kpi(credTxt(m),'Mis créditos','#f5c542')+'</div>'+
+      '<div class="bar"><button class="btn" onclick="pedirRecarga()">💰 Pedir recarga</button><button class="btn ghost" onclick="canjearVoucher()">🎟️ Canjear voucher</button></div>'+
+      '<div class="sec">Mis solicitudes</div>'+rechargeTable(S.recargas);
+  }
+}
+function decoApkCard(){var av=window.__apkver||{};var url=av.url||'https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk';return '<div style="background:#0d1526;border:1px solid #1b2740;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">'+'<div><div style="color:#f5c542;font-weight:700">\ud83d\udcf1 APK del comunicador (ZorroDeco)</div>'+'<div id="apkmeta" style="color:#8595b5;font-size:12px;margin-top:2px">Cargando versi\u00f3n\u2026</div></div>'+'<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="apkdl" href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none">\u2b07 Descargar APK</a>'+'<button class="btn ghost" onclick="nuevaVersionApk()">\u2795 Publicar versi\u00f3n</button></div></div>';}
+async function loadApkVer(){try{var r=await rpc('zorro_app_version',{});var av=r&&r.data?r.data:null;if(!av)return;window.__apkver=av;var m=document.getElementById('apkmeta');if(m){var f=av.actualizado?new Date(av.actualizado).toLocaleString('es-CL'):'';m.textContent='Versi\u00f3n '+(av.nombre||av.codigo||'?')+' \u00b7 \u00faltima actualizaci\u00f3n: '+f;}var dl=document.getElementById('apkdl');if(dl&&av.url)dl.href=av.url;}catch(e){}}
+function nuevaVersionApk(){var cur=window.__apkver||{};formModal('Publicar nueva versi\u00f3n','Sube primero el APK al Release y pon aqu\u00ed el c\u00f3digo (un n\u00famero mayor que el anterior). Los decos se actualizar\u00e1n solos al abrir la app.',[{k:'codigo',label:'C\u00f3digo de versi\u00f3n (n\u00famero)',type:'number',val:String((parseInt(cur.codigo)||1)+1)},{k:'nombre',label:'Nombre visible (ej: 1.2)',val:cur.nombre||''},{k:'url',label:'URL del APK',val:cur.url||'https://github.com/MaicolGonzalez32/zorro-deco/releases/download/deco-latest/ZorroDeco.apk'},{k:'notas',label:'Novedades (opcional)'}],async g=>{var cod=parseInt(g.codigo)||0;if(cod<1){toast('C\u00f3digo inv\u00e1lido');return;}closeDeco();await act('zorro_set_app_version',{p_token:S.token,p_codigo:cod,p_nombre:(g.nombre||'').trim()||null,p_url:(g.url||'').trim()||null,p_notas:(g.notas||'').trim()||null},'\u2705 Versi\u00f3n publicada');loadApkVer();});}
+function kpi(n,l,col){return '<div class="kpi"><div class="n" style="color:'+col+'">'+n+'</div><div class="l">'+l+'</div></div>';}
+function go(v){S.view=v;render();}
+function canalBadge(t){if(!t)return '';if(t.canal===true)return ' <span class="chip" style="background:#0c2016;color:#22c55e;border:1px solid #22c55e">🔓 canal listo</span>';if(t.canal===false)return ' <span class="chip" style="background:#241206;color:#e2560f;border:1px solid #e2560f">🔒 sin canal</span>';return '';}
+function decoTable(list){const A=admin();if(!list.length)return '<div class="empty">Sin decos. Registra el primero.</div>';
+  const rows=list.map(d=>{const o=online(d);
+    const _tel=d.telemetria||{};const _nombre=d.alias||_tel.modelo||d.mac;const nom='<b>'+esc(_nombre)+'</b><br><span class="mac" style="font-size:11px">'+esc(d.mac)+'</span>';
+    return '<tr><td>'+nom+'</td><td>'+esc(d.operador)+'</td>'+(A?'<td>'+esc(rName(d.reseller_id))+'</td>':'')+'<td>'+(o?'<span class="chip a">🟢 En línea</span>'+canalBadge(_tel):'<span class="chip b">⚫ '+hace(d.ultimo_latido)+'</span>')+'</td><td>'+stChip(d.estado)+'</td><td class="act">'+(d.estado!=='autorizado'?'<button class="btn g sm" title="Autorizar deco" onclick="decoApprove(\''+d.id+'\')">✓ Aprobar</button>':'')+'<button class="btn sm" onclick="openDeco(\''+d.id+'\')">⚙ Controlar</button>'+(A?'<button class="btn red sm" title="Eliminar deco" onclick="delDeco(\''+d.id+'\')">✕</button>':'')+'</td></tr>';}).join('');
+  return '<table><tr><th>Deco</th><th>Operador</th>'+(A?'<th>Revendedor</th>':'')+'<th>Conexión</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+function ab(i,t,fn,cls){return '<button class="actb '+(cls||'')+'" onclick="'+fn+'"><span class="i">'+i+'</span><span>'+t+'</span></button>';}
+function openDeco(id){const d=S.decos.find(x=>x.id===id);if(!d)return;const A=admin();const o=online(d);const t=d.telemetria||{};
+  const G_con=[ab('🔌','Conectar deco',"conectarDeco('"+id+"')",'go'),ab('🔍','Diagnóstico de bloqueo',"diagnosticar('"+id+"')")];
+  const G_rem=[ab('👁','Ver pantalla',"verPantalla('"+id+"')"),ab('📟','Consola en vivo',"consola('"+id+"')"),ab('🔄','Reiniciar deco',"rebootOn('"+id+"')")];
+  const G_des=[ab('✅',d.estado==='autorizado'?'Desbloquear (elegir compañía)':'Desbloquear',"decoAuthorize('"+id+"')",'go'),ab('🏠','Poner mi launcher',"ponerLauncher('"+id+"')"),ab('🔧','Reparar / reaplicar',"decoRepair('"+id+"');closeDeco()")];
+  const G_app=[ab('📦','Apps instaladas',"verApps('"+id+"')"),ab('📲','Instalar app',"installOn('"+id+"')"),ab('🛡️','Instalar Shizuku',"instalarShizuku('"+id+"')"),ab('🧹','Borrar datos app',"wipeOn('"+id+"')",'danger')];
+  const G_ges=[];
+  if(d.estado!=='autorizado')G_ges.push(ab('🔗','Autorizar deco',"decoApprove('"+id+"')",'go'));
+  G_ges.push(ab('✏️','Ponerle nombre',"renombrar('"+id+"')"));
+  G_ges.push(ab('📋','Ver logs',"verLogs('"+id+"')"));
+  G_ges.push(ab('🕑','Historial',"historial('"+id+"')"));
+  if(A){G_ges.push(ab('🚫','Bloquear',"decoSet('"+id+"','bloqueado');closeDeco()",'danger'));G_ges.push(ab('🗑','Eliminar deco',"delDeco('"+id+"');closeDeco()",'danger'));}
+  const grupo=(t,arr)=>arr.length?'<div class="grp">'+t+'</div><div class="acts">'+arr.join('')+'</div>':'';
+  const bloques=grupo('🔌 Conexión',G_con)+grupo('🖥 Control remoto',G_rem)+grupo('🔓 Desbloqueo',G_des)+grupo('📦 Aplicaciones',G_app)+grupo('⚙️ Gestión',G_ges);
+  const tel=[['Conexión',o?'🟢 En línea':'⚫ Offline'],['Internet',o?'✓ Sí':'✗ No'],['Última señal',hace(d.ultimo_latido)],['Temp',(t.temp_c||'—')],['RAM libre',(t.ram_libre||'—')],['RAM total',(t.ram_total||'—')],['Almacenam.',(t.alm_libre||'—')],['Modelo',(t.modelo||'—')],['Android',(t.android?('v'+t.android):'—')],['Encendido',(t.uptime_min?(Math.floor(t.uptime_min/60)+'h '+(t.uptime_min%60)+'m'):'—')]];
+  const alerta=t.ram_baja?'<div class="chip r" style="display:block;padding:10px 12px;margin-bottom:10px;text-align:center">⚠️ Memoria baja en este deco — conviene limpiar o reiniciar</div>':'';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>'+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:13px;margin-top:5px">'+(d.alias?'<span class="mac">'+esc(d.mac)+'</span> · ':'')+esc(d.operador||'—')+' · '+stChip(d.estado)+(A?' · '+esc(rName(d.reseller_id)):'')+'</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
+    '<div class="telg">'+tel.map(x=>'<div class="telc"><div class="v">'+esc(x[1])+'</div><div class="k">'+x[0]+'</div></div>').join('')+'</div>'+alerta+
+    bloques+'</div></div>';
+}
+function closeDeco(){if(screenTimer){clearInterval(screenTimer);screenTimer=null;}if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}document.getElementById('modal').innerHTML='';}
+let screenTimer=null;let consolaTimer=null;
+async function conectarDeco(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'conectar',p_payload:{}});if(error){toast('⚠️ '+emsg(error));return;}consola(id,'🔌 Conectando al deco…');}
+async function diagnosticar(id){const{error}=await rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:'diagnostico',p_payload:{}});if(error){toast('⚠️ '+emsg(error));return;}consola(id,'🔍 Diagnóstico enviado…');}
+async function ponerLauncher(id){confirmModal('Poner launcher Zorro','¿Fijar el launcher de Zorro como pantalla de inicio del deco?\n\n(Puedes revertir con Desbloquear/Reparar eligiendo otro launcher.)',()=>cmd(id,'milauncher',{},'Poner launcher Zorro'),{ok:'Fijar launcher'});}
+function cmd(id,tipo,payload,label){rpc('zorro_deco_orden',{p_token:S.token,p_deco_id:id,p_tipo:tipo,p_payload:payload||{}}).then(r=>{if(r&&r.error)toast('⚠️ '+emsg(r.error));});consola(id,'📤 '+label+' — orden enviada, esperando al deco…');}
+function confirmModal(titulo,msg,onOk,opts){opts=opts||{};document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:420px"><div class="mch"><h3>'+esc(titulo)+'</h3><button class="xclose" onclick="closeDeco()">✕</button></div><div style="color:#cbd5e1;font-size:14px;line-height:1.55;margin:8px 0 2px;white-space:pre-line">'+esc(msg)+'</div><div style="display:flex;gap:10px;margin-top:20px"><button class="btn ghost" id="cmno" style="flex:1">'+esc(opts.cancel||'Cancelar')+'</button><button class="btn'+(opts.danger?' red':'')+'" id="cmyes" style="flex:1">'+esc(opts.ok||'Confirmar')+'</button></div></div></div>';document.getElementById('cmno').onclick=()=>closeDeco();document.getElementById('cmyes').onclick=()=>{closeDeco();onOk();};}
+function consola(id,header){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:720px"><div class="mch"><div><h3>📟 Consola · '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">'+(header?'<span style="color:#f5c542">'+esc(header)+'</span> · ':'')+'Lo que ejecuta el deco, en vivo</div></div><button class="xclose" onclick="closeDeco()">✕</button></div><div id="consolabox" style="background:#070b16;border:1px solid #1a2238;border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;max-height:400px;overflow:auto;color:#cbd5e1">⏳ Esperando que el deco tome la orden… puede tardar unos segundos (debe estar en línea y con permisos de shell)</div></div></div>';
+  const tick=async()=>{const{data}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const box=document.getElementById('consolabox');if(!box){if(consolaTimer){clearInterval(consolaTimer);consolaTimer=null;}return;}
+    if(data&&data.length){box.innerHTML=data.map(l=>{const col=l.nivel==='error'?'#f87171':l.nivel==='warn'?'#f59e0b':'#4ade80';return '<div style="padding:4px 0;border-bottom:1px solid #141a2e"><span style="color:'+col+'">●</span> <span style="color:#5b6b8c">'+when(l.creado)+'</span>  '+esc(l.msg)+'</div>';}).join('');}};
+  tick();consolaTimer=setInterval(tick,2000);}
+function verPantalla(id){const d=S.decos.find(x=>x.id===id);if(!d)return;
+  rpc('zorro_deco_watch',{p_token:S.token,p_deco_id:id});
+  const key=(k,t)=>'<button class="actb" style="justify-content:center;padding:12px" onclick="decoInput(\''+id+'\',\'key\',0,0,\''+k+'\')">'+t+'</button>';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc" style="width:760px"><div class="mch"><div><h3>👁 '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Pantalla en vivo · toca la imagen para hacer clic en el deco</div></div><button class="xclose" onclick="closeDeco()">✕</button></div>'+
+    '<div style="position:relative;background:#000;border-radius:12px;overflow:hidden;margin:12px 0;min-height:200px"><img id="scrimg" style="width:100%;display:block;cursor:crosshair" onclick="tapImg(event,\''+id+'\')"><div id="scrwait" style="position:absolute;inset:0;display:grid;place-items:center;color:#8595b5;font-size:13px">Conectando con el deco… (necesita estar en línea)</div></div>'+
+    '<div class="acts" style="grid-template-columns:repeat(4,1fr)">'+key('DPAD_UP','▲')+key('DPAD_DOWN','▼')+key('DPAD_LEFT','◀')+key('DPAD_RIGHT','▶')+key('DPAD_CENTER','● OK')+key('BACK','↩ Atrás')+key('HOME','⌂ Home')+key('POWER','⏻ Power')+'</div></div></div>';
+  if(screenTimer)clearInterval(screenTimer);
+  const tick=async()=>{const{data,error}=await rpc('zorro_deco_screen_get',{p_token:S.token,p_deco_id:id});if(error||!data)return;if(data.img){const im=document.getElementById('scrimg'),w=document.getElementById('scrwait');if(im){im.src=data.img;if(w)w.style.display='none';}}};
+  tick();screenTimer=setInterval(tick,1600);
+}
+function tapImg(e,id){const im=e.target,r=im.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*1000),y=Math.round((e.clientY-r.top)/r.height*1000);rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:'tap',p_x:x,p_y:y,p_key:''});}
+function decoInput(id,modo,x,y,key){rpc('zorro_deco_input',{p_token:S.token,p_deco_id:id,p_modo:modo,p_x:x,p_y:y,p_key:key});}
+async function renombrar(id){const d=S.decos.find(x=>x.id===id);formModal('Ponerle nombre al deco','Para reconocerlo fácil',[{k:'n',label:'Nombre',val:d&&d.alias||'',ph:'ej. TV Living de Juan'}],async g=>{closeDeco();act('zorro_deco_rename',{p_token:S.token,p_deco_id:id,p_alias:g.n||''},'✓ Nombre guardado');});}
+async function verLogs(id){const{data,error}=await rpc('zorro_logs',{p_token:S.token,p_deco_id:id});const d=S.decos.find(x=>x.id===id);const rows=(error||!data||!data.length)?'<div class="empty">Sin logs todavía.</div>':'<table><tr><th>Nivel</th><th>Mensaje</th><th>Cuándo</th></tr>'+data.map(l=>'<tr><td>'+(l.nivel==='error'?'<span class="chip r">error</span>':l.nivel==='warn'?'<span class="chip p">warn</span>':'<span class="chip a">info</span>')+'</td><td style="white-space:normal;max-width:360px">'+esc(l.msg)+'</td><td>'+when(l.creado)+'</td></tr>').join('')+'</table>';
+  document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>📋 Logs · '+esc(d&&(d.alias||d.mac))+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Errores y eventos del deco</div></div><button class="xclose" onclick="openDeco(\''+id+'\')">✕</button></div>'+rows+'</div></div>';
+}
+async function installOn(id){if(!S.apps||!S.apps.length){toast('Primero agrega apps en la Tienda.');return;}formModal('Instalar app','Elige qué app instalar en el deco',[{k:'app',label:'Aplicación',type:'select',opts:S.apps.map(a=>a.nombre),val:S.apps[0].nombre}],async g=>{const a=S.apps.find(x=>x.nombre===g.app)||S.apps[0];cmd(id,'instalar',{url:a.url,paquete:a.paquete||''},'Instalar '+a.nombre);});}
+async function wipeOn(id){formModal('Borrar datos de una app','Vacío = launcher del operador',[{k:'paq',label:'Paquete a limpiar (opcional)',ph:'ej. com.entel.launcher'}],async g=>{cmd(id,'limpiar',{paquete:g.paq||''},'Borrar datos'+(g.paq?' · '+g.paq:''));});}
+async function rebootOn(id){confirmModal('Reiniciar deco','¿Reiniciar el deco ahora?',()=>cmd(id,'reiniciar',{},'Reiniciar deco'),{ok:'Reiniciar'});}
+function resellerTable(){if(!S.resellers.length)return '<div class="empty">Aún no hay revendedores. Crea el primero.</div>';
+  const rows=S.resellers.map(r=>{const dc=S.decos.filter(d=>d.reseller_id===r.id).length;const cr=r.ilimitado?'<span class="chip inf">∞ Ilimitado</span>':'<span class="cred">'+(r.creditos||0)+'</span>';
+    return '<tr><td><b>'+esc(r.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">@'+esc(r.usuario||'—')+'</span></td><td>'+lvlChip(r.nivel)+'</td><td>'+cr+'</td><td>'+dc+'</td><td>'+(r.estado==='activo'?'<span class="chip a">Activo</span>':'<span class="chip b">Suspendido</span>')+'</td><td class="act"><button class="btn sm" onclick="addCredits(byId(S.resellers,\''+r.id+'\'))">+ Cr</button><button class="btn ghost sm" onclick="setCreditMode(byId(S.resellers,\''+r.id+'\'))">Modo</button><button class="btn ghost sm" onclick="resetPass(byId(S.resellers,\''+r.id+'\'))">🔑</button><button class="btn ghost sm" onclick="toggleReseller(byId(S.resellers,\''+r.id+'\'))">'+(r.estado==='activo'?'Suspender':'Activar')+'</button></td></tr>';}).join('');
+  return '<table><tr><th>Revendedor</th><th>Nivel</th><th>Créditos</th><th>Decos</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+function rcChip(s){const m={pendiente:['p','Pendiente'],aprobada:['a','Aprobada'],rechazada:['r','Rechazada']};const x=m[s]||['b',s];return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}
+function rechargeTable(list){if(!list.length)return '<div class="empty">Sin solicitudes.</div>';const A=admin();
+  const rows=list.map(rc=>{let a='';if(A&&rc.estado==='pendiente')a='<button class="btn g sm" onclick="approveRecharge(byId(S.recargas,\''+rc.id+'\'))">Aprobar</button><button class="btn red sm" onclick="rejectRecharge(byId(S.recargas,\''+rc.id+'\'))">Rechazar</button>';else a=rc.acreditado?('+'+rc.acreditado+' cr'):'—';
+    return '<tr>'+(A?'<td><b>'+esc(rName(rc.reseller_id))+'</b></td>':'')+'<td>'+esc(rc.monto||'—')+'</td><td>'+esc(rc.referencia||'—')+'</td><td>'+when(rc.creado)+'</td><td>'+rcChip(rc.estado)+'</td><td class="act">'+a+'</td></tr>';}).join('');
+  return '<table><tr>'+(A?'<th>Revendedor</th>':'')+'<th>Pide</th><th>Comprobante/ref</th><th>Fecha</th><th>Estado</th><th></th></tr>'+rows+'</table>';}
+function voucherTable(){if(!S.vouchers.length)return '<div class="empty">Sin vouchers. Genera uno.</div>';
+  const rows=S.vouchers.map(v=>'<tr><td class="mono">'+esc(v.codigo)+'</td><td class="cred">'+v.creditos+'</td><td>'+(v.usado?'<span class="chip b">Usado'+(v.usado_por?' · '+esc(v.usado_por):'')+'</span>':'<span class="chip a">Disponible</span>')+'</td><td>'+when(v.creado)+'</td></tr>').join('');
+  return '<table><tr><th>Código</th><th>Créditos</th><th>Estado</th><th>Creado</th></tr>'+rows+'</table>';}
+function accessTable(){if(!S.accesos.length)return '<div class="empty">Sin accesos registrados aún.</div>';
+  const rows=S.accesos.map(a=>'<tr><td><b>'+esc(a.nombre)+'</b></td><td>'+(a.rol==='admin'?'<span class="chip gold">Admin</span>':'<span class="chip a">Revendedor</span>')+'</td><td>'+when(a.creado)+'</td></tr>').join('');
+  return '<table><tr><th>Usuario</th><th>Rol</th><th>Fecha y hora</th></tr>'+rows+'</table>';}
+function online(d){if(!d.ultimo_latido)return false;return (Date.now()-new Date(d.ultimo_latido).getTime())<120000;}
+function offlineMin(d){return d.ultimo_latido?Math.floor((Date.now()-new Date(d.ultimo_latido).getTime())/60000):null;}
+function caido(d){const m=offlineMin(d);return m!==null&&m>=10;}
+// ---- gráficos (SVG, sin librerías) ----
+function donut(data,size){size=size||130;const nz=data.filter(d=>d[1]>0);const total=data.reduce((a,b)=>a+b[1],0)||1;const r=size/2-12,cx=size/2,c=2*Math.PI*r;let off=0;const rings=nz.map(d=>{const len=d[1]/total*c;const seg='<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+d[2]+'" stroke-width="14" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 '+cx+' '+cx+')"/>';off+=len;return seg;}).join('');return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'"><circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="#141f30" stroke-width="14"/>'+rings+'<text x="'+cx+'" y="'+(cx-1)+'" text-anchor="middle" fill="#e8f0ff" font-size="24" font-weight="800">'+total+'</text><text x="'+cx+'" y="'+(cx+15)+'" text-anchor="middle" fill="#8595b5" font-size="10">decos</text></svg>';}
+function legend(data){return '<div style="display:flex;flex-direction:column;gap:7px">'+data.map(d=>'<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1"><span style="width:11px;height:11px;border-radius:3px;background:'+d[2]+';display:inline-block"></span>'+esc(d[0])+'<b style="margin-left:auto;color:#e8f0ff">'+d[1]+'</b></div>').join('')+'</div>';}
+function chartsCard(decos){if(!decos.length)return '';const on=decos.filter(online).length,off=decos.length-on;const conn=[['🟢 En línea',on,'#22c55e'],['⚫ Offline',off,'#475569']];const estados=[['Autorizados',decos.filter(d=>d.estado==='autorizado').length,'#4ade80'],['Pendientes',decos.filter(d=>d.estado==='pendiente').length,'#f59e0b'],['Bloqueados',decos.filter(d=>d.estado==='bloqueado').length,'#94a3b8']];const card=(t,chart,leg)=>'<div class="kpi" style="display:flex;align-items:center;gap:16px"><div>'+chart+'</div><div style="flex:1"><div class="l" style="margin:0 0 8px;font-size:12px">'+t+'</div>'+leg+'</div></div>';return '<div class="sec">📊 Resumen</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:22px">'+card('Conexión',donut(conn),legend(conn))+card('Estado',donut(estados),legend(estados))+'</div>';}
+// ---- exportar a Excel (CSV con BOM) ----
+function exportCSV(filename,headers,rows){const cq=v=>{v=(v==null?'':String(v));return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};const csv='\ufeff'+[headers.join(',')].concat(rows.map(r=>r.map(cq).join(','))).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('✓ Exportado: '+filename);}
+function exportDecos(){const A=admin();const H=['Alias','MAC','Operador','Estado','Online','UltimaSenal'];if(A)H.splice(3,0,'Revendedor');const rows=S.decos.map(d=>{const b=[d.alias||'',d.mac,d.operador||''];if(A)b.push(rName(d.reseller_id));b.push(d.estado||'',online(d)?'Si':'No',when(d.ultimo_latido));return b;});exportCSV('decos.csv',H,rows);}
+function exportResellers(){const rows=S.resellers.map(r=>[r.nombre,r.usuario||'',r.nivel||'',r.ilimitado?'Ilimitado':(r.creditos||0),r.estado||'',S.decos.filter(d=>d.reseller_id===r.id).length]);exportCSV('revendedores.csv',['Nombre','Usuario','Nivel','Creditos','Estado','Decos'],rows);}
+function exportRecargas(){const rows=S.recargas.map(rc=>[rName(rc.reseller_id),rc.monto||'',rc.referencia||'',rc.estado||'',rc.acreditado||'',when(rc.creado)]);exportCSV('recargas.csv',['Revendedor','Monto','Referencia','Estado','Acreditado','Fecha'],rows);}
+// ---- historial por deco ----
+async function historial(id){const d=S.decos.find(x=>x.id===id);if(!d)return;document.getElementById('modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeDeco()"><div class="mc"><div class="mch"><div><h3>🕑 Historial · '+esc(d.alias||d.mac)+'</h3><div style="color:#8595b5;font-size:12px;margin-top:4px">Órdenes y eventos · más reciente primero</div></div><button class="xclose" onclick="openDeco(\''+id+'\')">✕</button></div><div id="histbox"><div class="empty">Cargando…</div></div></div></div>';const{data,error}=await rpc('zorro_deco_historial',{p_token:S.token,p_deco_id:id});const box=document.getElementById('histbox');if(!box)return;if(error){box.innerHTML='<div class="empty">'+esc(emsg(error))+'</div>';return;}if(!data||!data.length){box.innerHTML='<div class="empty">Sin historial todavía.</div>';return;}box.innerHTML='<div style="max-height:52vh;overflow:auto">'+data.map(h=>{const ic=h.clase==='orden'?'📨':(h.titulo==='error'?'⛔':h.titulo==='warn'?'⚠️':'•');const col=h.clase==='orden'?'#c4b5fd':(h.titulo==='error'?'#f87171':'#4ade80');return '<div style="display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid #141f30"><span style="color:'+col+';flex-shrink:0">'+ic+'</span><div style="flex:1;min-width:0"><div style="font-size:13px;color:#e8f0ff"><b>'+esc(h.titulo||'')+'</b>'+(h.detalle?' <span style="color:#8595b5">· '+esc(h.detalle)+'</span>':'')+'</div><div style="font-size:11px;color:#5b6b8c;margin-top:2px">'+when(h.ts)+'</div></div></div>';}).join('')+'</div>';}
+function filtrarDecos(){const qel=document.getElementById('dq'),sel=document.getElementById('de');const q=(qel?qel.value:'').toLowerCase().trim();const fe=sel?sel.value:'';
+  const ds=S.decos.filter(d=>{const txt=((d.alias||'')+' '+(d.mac||'')+' '+(d.operador||'')+' '+rName(d.reseller_id)).toLowerCase();const okq=!q||txt.includes(q);const oke=!fe||(fe==='online'?online(d):fe==='offline'?!online(d):d.estado===fe);return okq&&oke;});
+  const grupos=[['🟢 Conectados',ds.filter(d=>d.estado==='autorizado'&&online(d))],['⏳ Pendientes de autorización',ds.filter(d=>d.estado==='pendiente')],['⚫ Sin conexión',ds.filter(d=>d.estado==='autorizado'&&!online(d))],['🚫 Bloqueados',ds.filter(d=>d.estado==='bloqueado')],['❌ Rechazados',ds.filter(d=>d.estado==='rechazado')]];
+  let html='';grupos.forEach(function(g){if(g[1].length)html+='<div class="sec">'+g[0]+' ('+g[1].length+')</div>'+decoTable(g[1]);});
+  if(!html)html='<div class="empty">Sin decos que coincidan.</div>';
+  const dl=document.getElementById('decolist');if(dl)dl.innerHTML=html;
+  const dc=document.getElementById('dcount');if(dc)dc.textContent=ds.length+' de '+S.decos.length;}
+function hace(ts){if(!ts)return 'nunca';const s=Math.floor((Date.now()-new Date(ts).getTime())/1000);if(s<60)return 'hace '+s+'s';if(s<3600)return 'hace '+Math.floor(s/60)+'m';if(s<86400)return 'hace '+Math.floor(s/3600)+'h';return 'hace '+Math.floor(s/86400)+'d';}
+function tel(d,k){return d.telemetria&&d.telemetria[k]!=null?d.telemetria[k]:'—';}
+function monitorTable(list){if(!list.length)return '<div class="empty">Sin decos para monitorear.</div>';
+  const on=list.filter(online).length;
+  const rows=list.map(d=>{const o=online(d);
+    return '<tr><td class="mac">'+esc(d.mac)+'</td><td>'+(o?'<span class="chip a">🟢 En línea</span>'+canalBadge(d.telemetria):'<span class="chip b">⚫ Offline</span>')+'<br><span style="color:#7f93b3;font-size:11px">'+hace(d.ultimo_latido)+'</span></td><td>'+esc(tel(d,'ram_libre'))+' / '+esc(tel(d,'ram_total'))+'</td><td>'+esc(tel(d,'alm_libre'))+' libre</td><td>'+esc(tel(d,'temp_c'))+'</td><td>'+esc(tel(d,'modelo'))+'<br><span style="color:#7f93b3;font-size:11px">Android '+esc(tel(d,'android'))+'</span></td></tr>';}).join('');
+  return '<div class="kpis">'+kpi(on,'En línea ahora','#4ade80')+kpi(list.length-on,'Offline','#94a3b8')+kpi(list.length,'Total decos','#22e3c6')+'</div>'+
+    '<table><tr><th>MAC / ID</th><th>Conexión</th><th>RAM</th><th>Almacenamiento</th><th>Temp</th><th>Equipo</th></tr>'+rows+'</table>';}
+function appsTable(){if(!S.apps.length)return '<div class="empty">Sin apps aún. Sube la primera (Epic+, Xuper, launcher Tívo…).</div>';
+  const A=admin();
+  const rows=S.apps.map(a=>{const mia=A||a.propia;
+    const dl='<a class="btn ghost sm" href="'+esc(a.url)+'" target="_blank" rel="noopener">⬇ Bajar</a>';
+    const acc=mia?(dl+'<button class="btn ghost sm" onclick="appToggle(byId(S.apps,\''+a.id+'\'))">'+(a.activa?'Ocultar':'Mostrar')+'</button><button class="btn red sm" onclick="appDel(byId(S.apps,\''+a.id+'\'))">🗑</button>'):(dl+'<span class="chip b">solo lectura</span>');
+    const dueChip=a.reseller_id?(A?'<span class="chip inf">'+esc(a.dueno)+'</span>':'<span class="chip a">Mía</span>'):'<span class="chip gold">Global</span>';
+    return '<tr><td><b>'+esc(a.nombre)+'</b><br><span style="color:#7f93b3;font-size:11px">'+esc(a.paquete||'')+'</span></td><td>'+dueChip+'</td><td>'+(a.activa?'<span class="chip a">Activa</span>':'<span class="chip b">Oculta</span>')+'</td><td class="act">'+acc+'</td></tr>';}).join('');
+  return '<table><tr><th>App</th><th>Dueño</th><th>Estado</th><th>Acciones</th></tr>'+rows+'</table>';}
+async function appAdd(){formModal('Agregar app por URL','Para la tienda de los decos',[{k:'nombre',label:'Nombre de la app'},{k:'url',label:'URL pública del APK'},{k:'paquete',label:'Paquete (opcional)',ph:'ej. com.epic.tv'},{k:'descripcion',label:'Descripción (opcional)'}],async g=>{if(!g.nombre||!g.url){toast('Faltan nombre y URL');return;}closeDeco();act('zorro_app_add',{p_token:S.token,p_nombre:g.nombre,p_paquete:g.paquete||'',p_url:g.url,p_descripcion:g.descripcion||''},'App agregada ✓');});}
+function pickApk(){let i=document.getElementById('apkfile');if(!i){i=document.createElement('input');i.type='file';i.accept='.apk,application/vnd.android.package-archive';i.id='apkfile';i.style.display='none';i.addEventListener('change',uploadApk);document.body.appendChild(i);}i.value='';i.click();}
+async function uploadApk(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const st=document.getElementById('upst');const nombre=f.name.replace(/\.apk$/i,'');
+  if(st)st.textContent='Subiendo '+f.name+'…';
+  try{
+    const path=(S.role==='reseller'?('rev_'+S.token.slice(0,8)):'global')+'/'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const {error}=await sb.storage.from('apps').upload(path,f,{upsert:true,contentType:'application/vnd.android.package-archive'});
+    if(error){if(st)st.textContent='Error subiendo: '+error.message;return;}
+    const {data}=sb.storage.from('apps').getPublicUrl(path);
+    const url=data.publicUrl;
+    if(st)st.textContent='✓ Subida, confirma el nombre…';
+    formModal('APK subida ✓','Opcional: nombre del paquete',[{k:'paquete',label:'Paquete (opcional)',ph:'ej. com.epic.tv'}],async g=>{closeDeco();await act('zorro_app_add',{p_token:S.token,p_nombre:nombre,p_paquete:g.paquete||'',p_url:url,p_descripcion:''},'✓ APK subida: '+nombre);if(st)st.textContent='';});
+  }catch(err){if(st)st.textContent='Error: '+err.message;}
+}
+async function appToggle(a){act('zorro_app_toggle',{p_token:S.token,p_id:a.id});}
+async function appDel(a){confirmModal('Eliminar app','¿Eliminar '+a.nombre+' de la tienda?',()=>act('zorro_app_del',{p_token:S.token,p_id:a.id},'App eliminada'),{danger:true,ok:'Eliminar'});}
+function byId(arr,id){return arr.find(x=>x.id===id);}
+window.nuevaVersionApk=nuevaVersionApk;window.loadApkVer=loadApkVer;window.decoApkCard=decoApkCard;window.S=S;window.byId=byId;window.gateSubmit=gateSubmit;window.logout=logout;window.go=go;window.addDeco=addDeco;window.addReseller=addReseller;window.setCreditMode=setCreditMode;window.addCredits=addCredits;window.toggleReseller=toggleReseller;window.resetPass=resetPass;window.decoAuthorize=decoAuthorize;window.doDesbloquear=doDesbloquear;window.desinstalar=desinstalar;window.decoApprove=decoApprove;window.instalarShizuku=instalarShizuku;window.verApps=verApps;window.decoSet=decoSet;window.decoRepair=decoRepair;window.delDeco=delDeco;window.genVoucher=genVoucher;window.approveRecharge=approveRecharge;window.rejectRecharge=rejectRecharge;window.pedirRecarga=pedirRecarga;window.canjearVoucher=canjearVoucher;window.appAdd=appAdd;window.appToggle=appToggle;window.appDel=appDel;window.pickApk=pickApk;window.uploadApk=uploadApk;window.openDeco=openDeco;window.closeDeco=closeDeco;window.installOn=installOn;window.wipeOn=wipeOn;window.rebootOn=rebootOn;window.ab=ab;window.verPantalla=verPantalla;window.tapImg=tapImg;window.decoInput=decoInput;window.renombrar=renombrar;window.verLogs=verLogs;window.conectarDeco=conectarDeco;window.consola=consola;window.ponerLauncher=ponerLauncher;window.filtrarDecos=filtrarDecos;window.diagnosticar=diagnosticar;window.exportDecos=exportDecos;window.exportResellers=exportResellers;window.exportRecargas=exportRecargas;window.historial=historial;
+document.getElementById('gp').addEventListener('keydown',e=>{if(e.key==='Enter')gateSubmit();});
+</script>
 </body></html>
